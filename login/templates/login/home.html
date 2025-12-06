@@ -1,0 +1,422 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>zapqr - User Home</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mohave:wght@400;500;600&family=Monomaniac+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Momo" rel="stylesheet">
+
+    <style>
+        .font-mohave { font-family: 'Mohave', sans-serif; }
+        .font-monomaniac { font-family: 'Monomaniac One', sans-serif; }
+        .font-momo { font-family: 'Momo', sans-serif; }
+        
+        .font-momo-styled {
+            font-family: 'Momo', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: -0.05em;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            line-height: 1;
+        }
+
+        .text-shadow-custom { text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25); }
+        .text-shadow-heavy { text-shadow: -2px 4px 7px rgba(0, 0, 0, 0.84); }
+
+        .gradient-banner {
+            background: linear-gradient(to right, #793BBF 0%, #5B38AB 25%, #9F6EE8 47%, #5B38AB 71%, #793BBF 100%);
+            box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Modal custom styles */
+        .modal-backdrop {
+            background: linear-gradient(180deg, rgba(6,7,10,0.6), rgba(6,7,10,0.85));
+            backdrop-filter: blur(6px);
+        }
+
+        .btn-logout {
+            background: linear-gradient(90deg,#7b3bbf,#5b38ab);
+            border-radius: .75rem;
+            padding: .5rem 1rem;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(95, 43, 166, 0.22);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: .75rem;
+            padding: .5rem 1rem;
+        }
+
+        /* tiny focus ring for keyboard users */
+        .focus-ring:focus { outline: 3px solid rgba(50,177,58,0.18); outline-offset: 2px; }
+    </style>
+</head>
+<body class="bg-black text-white min-h-dvh w-full overflow-x-hidden relative selection:bg-[#32b13a] selection:text-black">
+
+    <img 
+        alt="Background" 
+        class="fixed inset-0 w-full h-full object-cover pointer-events-none z-0" 
+        src="{% static 'images/homebg.png' %}" 
+        onerror="this.src='https://placehold.co/393x852/1a1a2e/png?text=Background'" 
+    />
+
+    <div class="absolute top-0 left-0 w-full z-[60] pt-6 px-6 pointer-events-none">
+        <div class="w-full max-w-md mx-auto flex justify-between items-center pointer-events-auto">
+            <div id="hamburger-btn" class="w-8 h-6 flex flex-col justify-between cursor-pointer transition-all duration-300 active:scale-95" aria-controls="sidebar-menu" aria-expanded="false" role="button" tabindex="0">
+                <svg class="w-full h-full drop-shadow-md" fill="none" viewBox="0 0 38 17" aria-hidden="true">
+                    <path id="menu-icon-path" d="M0 1H38M0 8.07547H38M0 16H38" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <div class="font-momo-styled">zapqr</div>
+        </div>
+    </div>
+
+    <!-- Dropdown / Sidebar Menu -->
+    <div id="sidebar-menu" class="absolute top-0 left-0 right-0 mx-auto w-full max-w-md h-auto bg-black/95 backdrop-blur-xl z-[55] transform -translate-y-full transition-transform duration-300 ease-in-out border-b border-x border-white/10 rounded-b-[30px] shadow-2xl flex flex-col justify-center items-center pt-20 pb-8" aria-hidden="true">
+        <nav class="flex flex-col items-center w-full space-y-4 px-6" role="navigation" aria-label="Main Menu">
+            <a href="{% url 'about' %}" class="text-2xl md:text-3xl font-mohave tracking-wide hover:text-[#32b13a] transition-colors py-1">About Us</a>
+            <div class="w-12 h-px bg-white/20"></div>
+
+            <a href="{% url 'follow' %}" class="text-2xl md:text-3xl font-mohave tracking-wide hover:text-[#32b13a] transition-colors py-1">Follow Us</a>
+            <div class="w-12 h-px bg-white/20"></div>
+
+            <a href="{% url 'founders' %}" class="text-2xl md:text-3xl font-mohave tracking-wide hover:text-[#32b13a] transition-colors py-1">Founders</a>
+            <div class="w-12 h-px bg-white/20"></div>
+
+            <a href="{% url 'contact' %}" class="text-2xl md:text-3xl font-mohave tracking-wide hover:text-[#32b13a] transition-colors py-1">Contact Us</a>
+            <div class="w-12 h-px bg-white/20"></div>
+
+            <!-- Logout link opens the modal -->
+            <a href="{% url 'logout' %}?next={% url 'login' %}" 
+               id="logout-link"
+               class="text-2xl md:text-3xl font-mohave tracking-wide hover:text-[#32b13a] transition-colors dropdown-link focus-ring"
+               role="button"
+               aria-haspopup="dialog"
+               aria-controls="logout-modal"
+               aria-label="Logout">
+               Logout
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main content (unchanged) -->
+    <main class="relative z-10 w-full min-h-dvh flex flex-col items-center pt-24 px-6 space-y-6 pb-8 overflow-y-auto">
+
+        <div class="w-full max-w-md bg-[#0b0d0c]/60 backdrop-blur-md border border-white/10 rounded-[30px] p-6 relative flex flex-col justify-center shadow-xl min-h-[12rem] transition-all hover:border-white/20">
+            <div class="font-momo-styled">
+                <span class="block text-white">Welcome,</span>
+                <span class="block text-[rgb(77,219,6)] truncate">
+                    {{ user.name|capfirst|default:"User" }}!
+                </span>
+            </div>
+            
+            <div class="absolute bottom-4 right-6 flex items-center space-x-2 bg-black/30 px-3 py-1 rounded-full border border-white/5">
+    <img src="{% static 'images/zapcoin.png' %}" alt="Coin" class="w-6 h-6 object-contain" onerror="this.style.display='none'">
+
+    <span class="font-mohave text-base tracking-wide">
+        {{ user.lifetime_points|default:"0" }} Coins
+    </span>
+</div>
+        </div>
+
+        <div class="w-full max-w-md bg-black/40 backdrop-blur-md border border-white/10 rounded-[30px] p-6 flex flex-col items-center flex-grow relative overflow-hidden shadow-2xl">
+            
+            <h2 class="font-monomaniac text-lg text-center text-shadow-heavy mb-8 leading-snug w-full px-2">
+                Play Nostalgic Games and Earn <span class="text-[#32b13a]">Zapcoins!</span>
+            </h2>
+
+            <div class="grid grid-cols-2 gap-4 md:gap-8 w-full px-2 mb-8">
+
+    <a href="{% url 'game_flappy_bird' %}" class="flex flex-col items-center space-y-2 group">
+        <div class="w-full aspect-square rounded-[24px] overflow-hidden border-[5px] border-black 
+                    relative shadow-lg transition-transform duration-300 group-hover:scale-[1.02] 
+                    ring-2 ring-white/5 group-hover:ring-[#32b13a]/50">
+            <img src="{% static 'images/flappy_bird_icon.png' %}" 
+                 alt="Flappy Bird" class="w-full h-full object-cover">
+        </div>
+        <span class="font-monomaniac text-base tracking-wide text-shadow-heavy 
+                     group-hover:text-[#32b13a] transition-colors">
+            Zappy Bird
+        </span>
+    </a>
+
+    <a href="{% url 'game_tetris' %}" class="flex flex-col items-center space-y-2 group">
+        <div class="w-full aspect-square rounded-[24px] overflow-hidden border-[5px] border-black 
+                    relative shadow-lg transition-transform duration-300 group-hover:scale-[1.02] 
+                    ring-2 ring-white/5 group-hover:ring-[#32b13a]/50">
+            <img src="{% static 'images/tetris_icon.png' %}" 
+                 alt="Tetris" class="w-full h-full object-cover">
+        </div>
+        <span class="font-monomaniac text-base tracking-wide text-shadow-heavy 
+                     group-hover:text-[#32b13a] transition-colors">
+            Brick by Brick
+        </span>
+    </a>
+
+    <a href="{% url 'game_doodle_jump' %}" class="flex flex-col items-center space-y-2 group">
+        <div class="w-full aspect-square rounded-[24px] overflow-hidden border-[5px] border-black 
+                    relative shadow-lg transition-transform duration-300 group-hover:scale-[1.02] 
+                    ring-2 ring-white/5 group-hover:ring-[#32b13a]/50">
+            <img src="{% static 'images/doodle_jump_icon.png' %}" 
+                 alt="Doodlejump" class="w-full h-full object-cover">
+        </div>
+        <span class="font-monomaniac text-base tracking-wide text-shadow-heavy 
+                     group-hover:text-[#32b13a] transition-colors">
+            Freaky Triangle
+        </span>
+    </a>
+
+    <a href="{% url 'game_connect_4' %}" class="flex flex-col items-center space-y-2 group">
+        <div class="w-full aspect-square rounded-[24px] overflow-hidden border-[5px] border-black 
+                    relative shadow-lg transition-transform duration-300 group-hover:scale-[1.02] 
+                    ring-2 ring-white/5 group-hover:ring-[#32b13a]/50">
+            <img src="{% static 'images/connect_4_icon.png' %}" 
+                 alt="Connect4" class="w-full h-full object-cover">
+        </div>
+        <span class="font-monomaniac text-base tracking-wide text-shadow-heavy 
+                     group-hover:text-[#32b13a] transition-colors">
+            4 Chain
+        </span>
+    </a>
+
+</div>
+
+
+            <div class="w-full mt-auto relative transition-transform duration-150">
+                <div class="w-full h-16 rounded-xl gradient-banner flex items-center justify-center relative overflow-hidden ring-1 ring-white/20">
+                    <!-- CHANGED: Added id to the paragraph so JavaScript can update it -->
+                    <p id="random-quote" class="font-monomaniac text-white text-center text-base px-4 text-shadow-custom z-10 tracking-wide">
+                        Waiting? It's dead. Zapqr killed it
+                    </p>
+                </div>
+                
+                <div class="absolute -bottom-2 left-0 w-full h-full bg-purple-500/30 blur-xl -z-10 rounded-xl"></div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Custom Modal (hidden by default) -->
+    <div id="logout-modal" class="fixed inset-0 z-[80] hidden items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title" aria-describedby="logout-modal-desc">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 modal-backdrop opacity-0 transition-opacity duration-200" aria-hidden="true"></div>
+
+        <!-- Modal panel -->
+        <div class="relative max-w-sm w-full mx-auto transform opacity-0 translate-y-4 transition-all duration-200">
+            <div class="bg-[#0b0d0c]/95 border border-white/8 rounded-2xl p-6 text-center shadow-2xl">
+                <h3 id="logout-modal-title" class="font-mohave text-2xl mb-2">Confirm Logout</h3>
+                <p id="logout-modal-desc" class="text-sm text-white/80 mb-6 px-2">
+                    Are you sure you want to logout? You will be redirected to the login page.
+                </p>
+
+                <div class="flex gap-3 justify-center">
+                    <button id="modal-cancel" class="btn-cancel text-white/90 font-mohave focus-ring" type="button">
+                        Cancel
+                    </button>
+                    <button id="modal-logout" class="btn-logout text-white font-mohave focus-ring" type="button">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== NEW: RANDOM QUOTE FUNCTIONALITY ==========
+        // List of 50 quotes
+        const quotes = [
+            "Still waiting for your food? Even your hunger is filing complaints. Zapqr can distract you.",
+            "Your order is replying slower than your situationship. Zapqr won't ghost you.",
+            "Staring at the kitchen won't cook it faster. Zapqr might cook your boredom though.",
+            "\"Almost ready\" is the restaurant version of \"I'm on my way.\" Zapqr is actually on time.",
+            "Your stomach just soft-blocked you. Fix things with Zapqr.",
+            "Your food is loading at 0.5x speed. Zapqr runs at full chaos.",
+            "Congrats, you're officially patient. Celebrate with Zapqr.",
+            "Your hunger is entering villain mode. Zapqr is the side quest you need.",
+            "Your food is healing its inner child. Zapqr doesn't need therapy.",
+            "If disappointment was a meal, it'd be here already. Zapqr is quicker.",
+            "Your patience is dying. Zapqr can revive it.",
+            "That kitchen door won't open faster if you stare. Zapqr will.",
+            "Your stomach growled so loud it echoed. Zapqr can calm the beast.",
+            "Your food is soft-launching itself. Zapqr is in main-character mode.",
+            "The waiter is avoiding eye contact. Zapqr won't.",
+            "You're basically employee of the month at waiting. Zapqr is your reward.",
+            "Your biryani is on Indian Standard Time. Zapqr isn't.",
+            "Reading the menu again won't help. Zapqr will.",
+            "Your hunger and sanity are arguing. Zapqr is the referee.",
+            "Your phone battery is suffering. Zapqr saves only boredom.",
+            "\"On the way\" is the biggest lie today. Zapqr stays real.",
+            "You're about to self-diagnose something. Zapqr is cheaper.",
+            "The waiter passed by again. Zapqr won't ignore you like that.",
+            "Your patience expired. Zapqr reloads it instantly.",
+            "Your hunger is threatening violence. Zapqr is conflict management.",
+            "Food still not here? Iconic. Zapqr is more iconic.",
+            "Even your shadow left the table. Zapqr won't.",
+            "Your stomach is doing drum solos. Zapqr can join the band.",
+            "This wait counts as cardio. Zapqr is your cooldown.",
+            "Your order is traveling like it's crossing borders. Zapqr arrives instantly.",
+            "You're two minutes from eating the table decor. Zapqr is safer.",
+            "\"Five minutes\" said the waiter, then vanished. Zapqr won't disappear.",
+            "You're reading ketchup labels now. Zapqr is a better choice.",
+            "Your food is giving dramatic entrance. Zapqr is giving entertainment.",
+            "Hunger is waving a white flag. Zapqr brings peace.",
+            "Your stomach thinks you're kidnapped. Zapqr sends help.",
+            "That meal better be Michelin-level after this delay. Zapqr actually delivers.",
+            "Only disappointment arrived on time. Zapqr is your plot twist.",
+            "Your meal loads slower than your ex changing. Zapqr updates instantly.",
+            "Your brain is buffering. Zapqr is the refresh button.",
+            "Patience: limited edition. Zapqr: infinite mode.",
+            "You're about to start a podcast with your spoon. Zapqr is better content.",
+            "Food on hold? Cute. Zapqr is your villain arc starter pack.",
+            "Your stomach is about to file an FIR. Zapqr is your lawyer.",
+            "You're trying to summon the waiter with your eyes. Zapqr actually responds.",
+            "Food taking forever? Great. Zapqr helps you deny reality.",
+            "Hunger is requesting background music. Zapqr provides entertainment, not violins.",
+            "You're considering meditation now. Zapqr is more fun.",
+            "Your rage is loading faster than your food. Zapqr cools you down.",
+            "Hunger and ego are roommates now. Zapqr is the therapist"
+        ];
+
+        // Function to pick a random quote
+        function getRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            return quotes[randomIndex];
+        }
+
+        // Function to display the quote
+        function displayRandomQuote() {
+            const quoteElement = document.getElementById('random-quote');
+            if (quoteElement) {
+                quoteElement.textContent = getRandomQuote();
+            }
+        }
+
+        // Run when page loads
+        displayRandomQuote();
+        // ========== END OF RANDOM QUOTE FUNCTIONALITY ==========
+
+        // Elements
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const sidebar = document.getElementById('sidebar-menu');
+        const menuIconPath = document.getElementById('menu-icon-path');
+
+        const logoutLink = document.getElementById('logout-link');
+        const modal = document.getElementById('logout-modal');
+        const modalBackdrop = modal.querySelector('.modal-backdrop');
+        const modalPanelWrap = modal.querySelector('.relative.max-w-sm');
+        const modalCancel = document.getElementById('modal-cancel');
+        const modalLogout = document.getElementById('modal-logout');
+
+        // Paths definitions
+        const HAMBURGER_PATH = "M0 1H38M0 8.07547H38M0 16H38";
+        const ARROW_PATH = "M38 8.5H2 M10 1L2 8.5L10 16";
+
+        let isMenuOpen = false;
+
+        function openMenu() {
+            isMenuOpen = true;
+            sidebar.classList.remove('-translate-y-full');
+            sidebar.setAttribute('aria-hidden', 'false');
+            hamburgerBtn.setAttribute('aria-expanded', 'true');
+            menuIconPath.setAttribute('d', ARROW_PATH);
+        }
+        function closeMenu() {
+            isMenuOpen = false;
+            sidebar.classList.add('-translate-y-full');
+            sidebar.setAttribute('aria-hidden', 'true');
+            hamburgerBtn.setAttribute('aria-expanded', 'false');
+            menuIconPath.setAttribute('d', HAMBURGER_PATH);
+        }
+
+        hamburgerBtn.addEventListener('click', () => {
+            if (isMenuOpen) closeMenu(); else openMenu();
+        });
+        // allow enter/space to toggle when focused
+        hamburgerBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (isMenuOpen) closeMenu(); else openMenu();
+            }
+        });
+
+        // Modal helpers
+        let lastFocused = null;
+        function showModal() {
+            lastFocused = document.activeElement;
+            modal.classList.remove('hidden');
+            // fade in backdrop & panel
+            requestAnimationFrame(() => {
+                modalBackdrop.style.opacity = '1';
+                modalPanelWrap.style.opacity = '1';
+                modalPanelWrap.style.transform = 'translateY(0)';
+            });
+            // trap focus simply: focus first focusable element
+            modalCancel.focus();
+            // close the dropdown menu so menu size doesn't visually change unexpectedly
+            closeMenu();
+            // listen for Escape
+            document.addEventListener('keydown', onKeyDown);
+        }
+        function hideModal() {
+            // fade out
+            modalBackdrop.style.opacity = '0';
+            modalPanelWrap.style.opacity = '0';
+            modalPanelWrap.style.transform = 'translateY(8px)';
+            // after transition remove modal.hidden
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                if (lastFocused) lastFocused.focus();
+            }, 200);
+            document.removeEventListener('keydown', onKeyDown);
+        }
+        function onKeyDown(e) {
+            if (e.key === 'Escape') {
+                hideModal();
+            }
+        }
+
+        // When clicking Logout link, intercept and open modal
+        logoutLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            showModal();
+        });
+
+        // Modal button handlers
+        modalCancel.addEventListener('click', function() { hideModal(); });
+        modalLogout.addEventListener('click', function() {
+            // navigate to logout URL (GET) — same as href on link
+            const url = logoutLink.getAttribute('href');
+            // small visual feedback
+            modalLogout.setAttribute('aria-disabled', 'true');
+            modalLogout.classList.add('opacity-80', 'pointer-events-none');
+            window.location.href = url;
+        });
+
+        // clicking backdrop also closes modal
+        modalBackdrop.addEventListener('click', hideModal);
+
+        // basic focus trap: keep focus inside modal while it's open (minimal)
+        document.addEventListener('focus', function(event) {
+            if (!modal.classList.contains('hidden')) {
+                if (!modal.contains(event.target)) {
+                    event.stopPropagation();
+                    modalCancel.focus();
+                }
+            }
+        }, true);
+
+        function handleImageError(img) { img.style.display = 'none'; }
+    </script>
+</body>
+</html>

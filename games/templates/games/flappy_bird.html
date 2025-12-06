@@ -1,0 +1,407 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Zappy Bird</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+    <meta name="HandheldFriendly" content="true">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --max-game-width: 420px;
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        html, body { 
+            height:100%; margin:0; padding:0; background:#111; 
+            -webkit-tap-highlight-color: rgba(0,0,0,0); 
+            overflow:hidden; overscroll-behavior:none; 
+            color: white;
+        }
+        
+        /* Centering Container */
+        .game-shell { 
+            box-sizing:border-box; 
+            min-height:100vh; 
+            width:100%; 
+            padding:0; 
+            display:flex; 
+            align-items:center; 
+            justify-content:center; 
+        }
+
+        /* The Game Frame (Responsive Aspect Ratio) */
+        .canvas-wrap { 
+            width:100%; 
+            max-width:var(--max-game-width); 
+            aspect-ratio: 360/640; 
+            position:relative;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        canvas#board { 
+            width:100%; 
+            height:100%; 
+            display:block; 
+            touch-action:none; 
+        }
+
+        /* --- Game Over Modal Styles --- */
+        #gb-game-over-modal { position: fixed; inset: 0; display: grid; place-items: center; z-index: 9999; pointer-events: none; margin: 0; }
+        #gb-game-over-modal.tgom-hidden { visibility: hidden; opacity: 0; transition: opacity .18s ease, visibility .18s ease; }
+        #gb-game-over-modal:not(.tgom-hidden) { visibility: visible; opacity: 1; pointer-events: auto; }
+
+        .tgom-backdrop { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.92), rgba(0,0,0,0.88)); backdrop-filter: blur(4px); z-index: 0; }
+
+        .tgom-panel {
+            position: relative; z-index: 1; box-sizing: border-box; width: 100%; height: 100%;
+            padding: 48px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: linear-gradient(180deg, rgba(11,11,11,0.02), rgba(15,15,15,0.02));
+            color: #e9f7f2; text-align: center;
+        }
+
+        .tgom-title { margin: 0 0 10px 0; font-size: clamp(20px, 5vw, 42px); color: #ffefb3; text-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+        .tgom-score { margin: 0 0 14px 0; font-size: clamp(16px, 3.6vw, 28px); color: #00e0c0; }
+        .tgom-award { margin: 12px 0 25px 0; color: #ffdca3; font-size: clamp(12px, 2.4vw, 18px); }
+
+        .tgom-actions { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+        .tgom-btn { font-family: inherit; padding: 16px 22px; border-radius: 10px; border: none; cursor: pointer; font-size: clamp(12px, 2.2vw, 16px); min-width: 150px; }
+        .tgom-btn-primary { background: linear-gradient(180deg,#00e0c0,#00bfa0); color: #061010; }
+        .tgom-btn-secondary { background: linear-gradient(180deg,#ffe66d,#f1c84a); color: #111; }
+        
+        /* Removed .tgom-close style here since button is removed */
+    </style>
+</head>
+<body>
+
+    {% csrf_token %}
+
+    <div class="game-shell">
+        <div class="canvas-wrap">
+            <canvas id="board"></canvas>
+        </div>
+    </div>
+
+    <div id="gb-game-over-modal" class="tgom-hidden" role="dialog" aria-hidden="true">
+        <div class="tgom-backdrop"></div>
+        <div class="tgom-panel">
+            <h1 class="tgom-title">GAME OVER</h1>
+            <h2 id="tgom-final-score" class="tgom-score">SCORE: <span>0</span></h2>
+            
+            <p id="tgom-award" class="tgom-award"></p>
+
+            <div class="tgom-actions">
+                <button id="tgom-restart" class="tgom-btn tgom-btn-primary">RESTART</button>
+                <button id="tgom-dashboard" class="tgom-btn tgom-btn-secondary">DASHBOARD</button>
+            </div>
+            </div>
+    </div>
+
+    <script src="{% static 'js/submit-result.js' %}"></script>
+    <script>
+        // 1. SETUP CANVAS & RESOLUTION
+        const board = document.getElementById('board');
+        const context = board.getContext('2d');
+        
+        // Logical Resolution
+        const BASE_W = 360;
+        const BASE_H = 640;
+
+        function setupCanvasResolution() {
+            const dpr = Math.max(1, window.devicePixelRatio || 1);
+            board.width = BASE_W * dpr;
+            board.height = BASE_H * dpr;
+            context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        setupCanvasResolution();
+        window.addEventListener('resize', setupCanvasResolution);
+
+        // 2. ASSETS
+                // 2. ASSETS
+        const assets = {
+            bird: "{% static 'flappybird.gif' %}?v=2",
+            topPipe: "{% static 'toppipe.png' %}?v=2",
+            bottomPipe: "{% static 'bottompipe.png' %}?v=2",
+            bg: "{% static 'flappybirdbg.png' %}?v=2"
+        };
+
+
+        const imgObj = {}; 
+
+        // 3. GAME VARIABLES
+        let gameActive = false;
+        let gameOver = false;
+        let score = 0;
+        let pipeInterval;
+        let animationFrameId; // To prevent double loops
+        
+        // Physics
+        let velocityX = -2.5; 
+        let velocityY = 0;    
+        let gravity = 0.25;
+
+        // Entities
+        let bird = { x: BASE_W/8, y: BASE_H/2, w: 34, h: 24 };
+        let pipeArray = [];
+        const pipeW = 64, pipeH = 512;
+
+        // Audio
+        let wingSound = new Audio("{% static 'sfx_wing.wav' %}");
+        let hitSound = new Audio("{% static 'sfx_hit.wav' %}");
+        let dieSound = new Audio("{% static 'sfx_die.wav' %}");
+        let bgm = new Audio("{% static 'bgm_mario.mp3' %}");
+        bgm.loop = true;
+
+        // 4. IMAGE LOADER
+        function loadImages() {
+            const keys = Object.keys(assets);
+            const promises = keys.map(key => {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.src = assets[key];
+                    img.onload = () => resolve({ key, img });
+                    img.onerror = () => { console.error("Failed to load", assets[key]); resolve({ key, img }); };
+                });
+            });
+
+            return Promise.all(promises).then(results => {
+                results.forEach(res => {
+                    imgObj[res.key] = res.img;
+                });
+                return true; 
+            });
+        }
+
+        // 5. MAIN LOOPS
+        function init() {
+            // SINGLE LOOP PATTERN: Only start if not already running
+            if (!animationFrameId) {
+                animationFrameId = requestAnimationFrame(update);
+            }
+        }
+
+        function startGame() {
+            gameActive = true;
+            gameOver = false;
+            score = 0;
+            bird.y = BASE_H / 2;
+            velocityY = 0;
+            pipeArray = [];
+            
+            clearInterval(pipeInterval);
+            pipeInterval = setInterval(placePipes, 1500);
+            
+            bgm.currentTime = 0;
+            bgm.play().catch(()=>{});
+        }
+
+        function resetGame() {
+            gameActive = false;
+            gameOver = true;
+            clearInterval(pipeInterval);
+            bgm.pause();
+            onGameOver(Math.floor(score));
+        }
+
+        function update() {
+            animationFrameId = requestAnimationFrame(update);
+
+            // Draw Background
+            if (imgObj.bg) context.drawImage(imgObj.bg, 0, 0, BASE_W, BASE_H);
+            else context.clearRect(0, 0, BASE_W, BASE_H);
+
+            if (!gameActive) {
+                if (imgObj.bird) context.drawImage(imgObj.bird, bird.x, bird.y, bird.w, bird.h);
+                drawStartText(); // Draws title + button
+                return;
+            }
+
+            // Bird Physics
+            velocityY += gravity;
+            bird.y += velocityY;
+            if(bird.y < 0) bird.y = 0;
+
+            if (imgObj.bird) context.drawImage(imgObj.bird, bird.x, bird.y, bird.w, bird.h);
+
+            // Floor check
+            if (bird.y + bird.h > BASE_H) {
+                if (!gameOver) { playSound(dieSound); resetGame(); }
+                return;
+            }
+
+            // Pipe Logic
+            for (let i = 0; i < pipeArray.length; i++) {
+                let pipe = pipeArray[i];
+                if (!gameOver) pipe.x += velocityX;
+
+                let pImg = pipe.img === 'top' ? imgObj.topPipe : imgObj.bottomPipe;
+                if (pImg) context.drawImage(pImg, pipe.x, pipe.y, pipe.w, pipe.h);
+
+                if (!pipe.passed && bird.x > pipe.x + pipe.w) {
+                    score += 0.5;
+                    pipe.passed = true;
+                }
+
+                if (detectCollision(bird, pipe)) {
+                    if (!gameOver) {
+                        playSound(hitSound);
+                        resetGame(); 
+                    }
+                }
+            }
+
+            while (pipeArray.length > 0 && pipeArray[0].x < -pipeW) {
+                pipeArray.shift();
+            }
+
+            // Score
+            context.fillStyle = "white";
+            context.font = "24px 'Press Start 2P'";
+            context.strokeStyle = "black";
+            context.lineWidth = 4;
+            context.strokeText("Score: " + Math.floor(score), 20, 50);
+            context.fillText("Score: " + Math.floor(score), 20, 50);
+        }
+
+        function placePipes() {
+            if (gameOver) return;
+            let gap = BASE_H / 3.5; 
+            let randomY = 0 - pipeH / 4 - Math.random() * (pipeH / 2);
+            
+            pipeArray.push({ img: 'top', x: BASE_W, y: randomY, w: pipeW, h: pipeH, passed: false });
+            pipeArray.push({ img: 'bottom', x: BASE_W, y: randomY + pipeH + gap, w: pipeW, h: pipeH, passed: false });
+        }
+
+        function detectCollision(b, p) {
+            return b.x < p.x + p.w && b.x + b.w > p.x && b.y < p.y + p.h && b.y + b.h > p.y;
+        }
+
+        function drawStartText() {
+            // 1. Draw Title "ZAPPY BIRD"
+            context.fillStyle = "#FFD700"; // Gold color
+            context.font = "24px 'Press Start 2P'";
+            context.textAlign = "center";
+            context.lineWidth = 3;
+            context.strokeStyle = "black";
+            
+            // Draw Stroke and Fill for Title
+            context.strokeText("ZAPPY BIRD", BASE_W/2, BASE_H/2 - 80);
+            context.fillText("ZAPPY BIRD", BASE_W/2, BASE_H/2 - 80);
+
+            // 2. Draw Start Button
+            context.fillStyle = "rgba(0,0,0,0.5)";
+            context.roundRect(BASE_W/2 - 100, BASE_H/2 - 40, 200, 80, 10);
+            context.fill();
+
+            context.fillStyle = "#FFD700";
+            context.font = "20px 'Press Start 2P'";
+            context.fillText("START", BASE_W/2, BASE_H/2 + 10);
+            context.textAlign = "start"; // Reset
+        }
+
+        // 6. INPUT HANDLERS
+        function handleInput(e) {
+            // --- FIX FOR MOBILE RESPONSIVENESS ---
+            // 1. Check if the target is a button FIRST. 
+            // If it is, return immediately so the browser processes the click.
+            if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
+
+            // 2. If it's not a button, THEN prevent default (stops scrolling/zooming)
+            if (e.type === 'touchstart') {
+                e.preventDefault();
+            }
+            // -------------------------------------
+
+            if (!gameActive) {
+                startGame();
+            } else if (!gameOver) {
+                velocityY = -6;
+                playSound(wingSound);
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.code === "Space" || e.code === "ArrowUp") handleInput(e);
+        });
+        document.addEventListener('touchstart', handleInput, {passive: false});
+        document.addEventListener('mousedown', handleInput);
+
+        function playSound(snd) {
+            snd.currentTime = 0;
+            snd.play().catch(()=>{});
+        }
+
+        loadImages().then(() => {
+            init();
+        });
+
+        /* --------------------------------------------------
+           MODAL LOGIC
+           -------------------------------------------------- */
+        const Modal = {
+            el: document.getElementById('gb-game-over-modal'),
+            score: document.querySelector('#tgom-final-score span'),
+            award: document.getElementById('tgom-award'),
+            
+            open(finalScore) {
+                this.score.innerText = finalScore;
+                this.award.innerText = "Zapcoins: " + Math.floor(finalScore);
+                this.el.classList.remove('tgom-hidden');
+                this.el.setAttribute('aria-hidden', 'false');
+            },
+            close() {
+                this.el.classList.add('tgom-hidden');
+                this.el.setAttribute('aria-hidden', 'true');
+            }
+        };
+
+        // --- BUTTON LOGIC ---
+        
+        // RESTART: Closes modal and resets game to the Start Screen state
+        document.getElementById('tgom-restart').onclick = () => {
+            Modal.close();
+            bird.y = BASE_H/2;
+            velocityY = 0;
+            score = 0;
+            gameActive = false;
+            gameOver = false;
+            // The single update loop continues running and will now draw the Start Text
+        };
+        
+        // DASHBOARD: Navigates to the home URL
+        document.getElementById('tgom-dashboard').onclick = () => {
+            window.location.href = "{% url 'home' %}";
+        };
+        
+        // REMOVED Close Button Logic
+
+        let scoreSubmitted = false;
+        async function onGameOver(finalScore) {
+            if (scoreSubmitted && gameActive) return; 
+            scoreSubmitted = true;
+            
+            Modal.open(finalScore);
+            
+            // Silent Submission
+            try {
+                if (window.submitFinalScore) {
+                    await window.submitFinalScore(finalScore, 'flappy_bird');
+                }
+            } catch (e) {
+                // Ignore errors (Silent)
+            }
+            scoreSubmitted = false; 
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,779 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>4 Chain</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bg:#05060a;
+        --panel:#0e1117;
+        --border:#1c1f2b;
+        --accent1:#ff005d; /* Player 1 (Red/Pink) */
+        --accent2:#00d9ff; /* Player 2 & CPU (Blue/Cyan) */
+        --hole:#141722;
+        --glow1:0 0 14px rgba(255,0,93,0.6);
+        --glow2:0 0 14px rgba(0,217,255,0.6);
+        --font-main:"Inter",sans-serif;
+        --font-digital:"Orbitron",sans-serif;
+    }
+
+    *{box-sizing:border-box}
+
+    html, body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    body {
+        margin:0;
+        background:radial-gradient(circle at top,#101320,#05060a);
+        font-family:var(--font-main);
+        color:#e7e7e7;
+        user-select:none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+        height: 100dvh;
+        width: 100vw;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding: 10px;
+    }
+
+    .card {
+        background:var(--panel);
+        border:1px solid var(--border);
+        width:100%;
+        max-width:900px;
+        height: 100%; 
+        max-height: 850px;
+        padding:20px;
+        border-radius:14px;
+        box-shadow:0 0 32px rgba(0,0,0,0.5);
+        display:flex;
+        flex-direction:column;
+        gap:10px;
+    }
+
+    .header-row {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        width:100%;
+    }
+
+    h1 {
+        margin:0;
+        font-family:var(--font-digital);
+        font-size: clamp(18px, 4vw, 24px);
+        letter-spacing:1px;
+        color:#cfd3ff;
+        text-shadow:0 0 12px rgba(77,120,255,0.4);
+    }
+
+    /* SCOREBOARD */
+    .scoreboard {
+        display:flex;
+        gap:15px;
+        font-family:var(--font-digital);
+        font-size:14px;
+        background:#0a0c12;
+        padding:8px 12px;
+        border-radius:8px;
+        border:1px solid #1c1f2b;
+    }
+    .score-item {
+        display:flex;
+        gap:6px;
+    }
+    .score-val { color:#fff; font-weight:700; }
+    .p1-c { color:var(--accent1); text-shadow:0 0 5px rgba(255,0,93,0.4); }
+    .p2-c { color:var(--accent2); text-shadow:0 0 5px rgba(0,217,255,0.4); }
+
+    .header {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:10px;
+        flex-shrink: 0;
+    }
+
+    .turn {
+        font-family:var(--font-digital);
+        padding:8px 12px;
+        border-radius:8px;
+        background:#11131a;
+        border:1px solid #20232f;
+        font-size: clamp(12px, 3vw, 14px);
+        display:flex;
+        gap:10px;
+        align-items:center;
+        color:#8fa0ff;
+    }
+
+    .dot {
+        width:14px;
+        height:14px;
+        border-radius:50%;
+        box-shadow:0 0 14px rgba(255,255,255,0.4);
+        flex-shrink:0;
+    }
+
+    .controls {
+        display:flex;
+        gap:8px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding:10px 14px;
+        font-size:12px;
+        font-weight:700;
+        border-radius:8px;
+        cursor:pointer;
+        background:#0f1218;
+        border:1px solid #212737;
+        color:#cfd3ff;
+        font-family:var(--font-digital);
+        transition:0.18s;
+        letter-spacing:0.5px;
+        touch-action: manipulation;
+    }
+    .btn:hover {
+        transform:translateY(-2px);
+        box-shadow:0 0 16px rgba(77,120,255,0.3);
+    }
+    .btn-primary {
+        border-color:#2741ff;
+        color:#a3b0ff;
+    }
+
+    /* BOARD */
+    .board-wrap {
+        display:flex;
+        justify-content:center;
+        align-items: center;
+        padding-top:5px;
+        flex-grow: 1;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .board {
+        --cols:7;
+        --rows:6;
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+        max-height: 100%;
+        aspect-ratio: 7 / 7.5;
+        display:grid;
+        grid-template-columns: repeat(var(--cols), 1fr);
+        grid-template-rows: 12% repeat(var(--rows), 1fr);
+        gap: 1.5%;
+        padding: 12px;
+        border-radius: 14px;
+        background:#0d0f15;
+        border:1px solid #1b1d25;
+        box-shadow:inset 0 0 22px rgba(77,120,255,0.15);
+        position:relative;
+    }
+
+    .col-button {
+        background:transparent;
+        border:none;
+        cursor:pointer;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        touch-action: manipulation;
+    }
+
+    .col-arrow {
+        width:0;height:0;
+        border-left:14px solid transparent;
+        border-right:14px solid transparent;
+        border-top:16px solid #3c4cff;
+        filter:drop-shadow(0 0 8px rgba(77,120,255,0.4));
+        transition:0.16s;
+    }
+    .col-button:hover .col-arrow {
+        transform:translateY(-2px) scale(1.1);
+    }
+
+    .slot {
+        background:#11131b;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        border-radius:15%;
+        overflow:hidden;
+    }
+
+    .hole {
+        aspect-ratio: 1/1;
+        width: 85%;
+        height: auto;
+        border-radius:50%;
+        background:var(--hole);
+        box-shadow:inset 0 0 18px rgba(0,0,0,0.6);
+        transition:0.22s;
+    }
+
+    .chip {
+        position:fixed;
+        pointer-events:none;
+        aspect-ratio: 1/1;
+        z-index: 10;
+        border-radius:50%;
+        transition:transform 520ms cubic-bezier(.12,.9,.18,1);
+    }
+    .chip.p1 { background:var(--accent1); box-shadow:var(--glow1); }
+    .chip.p2 { background:var(--accent2); box-shadow:var(--glow2); }
+
+    .winner {
+        display:none;
+        flex-direction: column;
+        gap: 15px;
+        position:absolute;
+        top:50%;
+        left:50%;
+        transform:translate(-50%, -50%);
+        padding:20px 30px;
+        background:rgba(5, 6, 10, 0.95);
+        border:1px solid #4d78ff;
+        box-shadow: 0 0 30px rgba(77,120,255,0.2);
+        border-radius:12px;
+        font-family:var(--font-digital);
+        color:#fff;
+        z-index:20;
+        text-align: center;
+        min-width: 280px;
+    }
+    .winner-text {
+        font-size: 24px;
+        text-shadow:0 0 12px rgba(255,255,255,0.4);
+    }
+    .replay-btn {
+        padding:12px;
+        background:#2741ff;
+        border:none;
+        color:white;
+        font-family:var(--font-digital);
+        border-radius:6px;
+        cursor:pointer;
+        font-size:16px;
+    }
+
+    /* OVERLAY */
+    .overlay {
+        position:fixed;
+        inset:0;
+        background:rgba(0,0,0,0.75);
+        backdrop-filter:blur(6px);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        z-index:2000;
+    }
+
+    .modal {
+        background:#0c0f16;
+        border:1px solid #2c3144;
+        border-radius:12px;
+        width:min(380px,90vw);
+        padding:22px;
+        text-align:center;
+        color:#d6dcff;
+        font-family:var(--font-digital);
+    }
+
+    .modal h2 { margin-top:0; font-size:20px; color:#a9b6ff; text-shadow:0 0 8px rgba(77,120,255,0.7); }
+    .modal p { color:#9d9dbe; font-family:var(--font-main); }
+    .choice { display:flex; justify-content:center; gap:12px; margin-top:20px; }
+
+    .modal-btn {
+        padding:12px 18px;
+        background:#0f121a;
+        border:1px solid #2f3750;
+        color:#cfd3ff;
+        border-radius:8px;
+        cursor:pointer;
+        font-family:var(--font-digital);
+        font-size:14px;
+        letter-spacing:0.5px;
+        transition:0.16s;
+    }
+    .modal-btn:hover { transform:translateY(-2px); box-shadow:0 0 14px rgba(77,120,255,0.4); }
+    .modal-btn.primary { border-color:#4d78ff; color:#b7c4ff; }
+
+    /* Result modal */
+    #resultBackdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 3000;
+    }
+    #resultModal {
+        width: 340px;
+        background: linear-gradient(180deg, #0b0e14, #0f141b);
+        border-radius: 12px;
+        padding: 18px;
+        text-align: center;
+        border: 1px solid #2c3550;
+        color: #e6ecff;
+    }
+    #resultModal h3 { margin:0 0 8px 0; font-size:18px; color:#cfe0ff; }
+    #resultModal p { margin:6px 0; color:#a8b2d6; font-size:14px; }
+    #resultModal .result-pts { color:#7ef08a; font-weight:700; }
+    
+    @media (max-width: 600px) {
+        .wrap { padding: 5px; }
+        .card { padding: 10px; gap: 5px; }
+        .header { justify-content: center; }
+        h1 { font-size: 18px; }
+        .controls { width: 100%; justify-content: space-between; }
+        .turn { font-size: 11px; padding: 6px 10px; }
+        .btn { padding: 8px 10px; font-size: 11px; }
+    }
+
+    @media (max-height: 600px) and (orientation: landscape) {
+        .card { flex-direction: row; align-items: center; max-width: 100%; }
+        .header { flex-direction: column; width: 180px; height: 100%; justify-content: center; gap: 20px; }
+        .controls { flex-direction: column; width: 100%; }
+        .btn { width: 100%; }
+        .board-wrap { height: 100%; width: auto; padding: 0; }
+        .board { height: 95%; width: auto; aspect-ratio: 7/7.5; }
+    }
+</style>
+</head>
+
+<body>
+{% csrf_token %}
+<script src="{% static 'js/submit-result.js' %}"></script>
+
+<div class="wrap">
+    <div class="card">
+        <div class="header-row">
+            <h1>CONNECT 4</h1>
+            <div class="scoreboard">
+                <div class="score-item"><span class="p1-c">P1:</span> <span id="s1" class="score-val">0</span></div>
+                <div class="score-item"><span class="p2-c" id="p2Label">CPU:</span> <span id="s2" class="score-val">0</span></div>
+            </div>
+        </div>
+
+        <div class="header">
+            <div class="controls">
+                <div class="turn">
+                    <div class="dot" id="turnDot"></div>
+                    <span id="turnLabel">PLAYER 1</span>
+                </div>
+                <button class="btn" id="resetBtn">RESET</button>
+                <button class="btn btn-primary" id="oppBtn">OPPONENT</button>
+            </div>
+        </div>
+
+        <div class="board-wrap">
+            <div id="winnerBanner" class="winner"></div>
+            <div id="board" class="board"></div>
+        </div>
+    </div>
+</div>
+
+<div id="overlay" class="overlay">
+    <div class="modal">
+        <h2>CHOOSE OPPONENT</h2>
+        <p>Battle a friend or AI</p>
+        <div class="choice">
+            <button class="modal-btn" id="humanBtn">HUMAN</button>
+            <button class="modal-btn primary" id="cpuBtn">COMPUTER</button>
+        </div>
+    </div>
+</div>
+
+<div id="resultBackdrop" class="overlay" aria-hidden="true">
+    <div id="resultModal">
+        <h3 id="resultTitle">Game Over</h3>
+        <p>Zapcoins earned: <span id="resultPoints" class="result-pts">0</span></p>
+
+        <p id="earnedPointsBox" style="display:none;"></p>
+        <p id="totalPointsBox" style="display:none;"></p>
+
+        <div style="margin-top:12px;">
+            <button class="modal-btn" id="resultPlayAgain">Play Again</button>
+            <a class="modal-btn primary" href="{% url 'home' %}" style="margin-left:8px">Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<script>
+const COLS=7, ROWS=6;
+let board=[], cur=1, vsCPU=true, over=false;
+let isDropping = false; // Prevents race conditions (clicking fast)
+let scores = {1:0, 2:0};
+
+const boardEl=document.getElementById("board");
+const turnLabel=document.getElementById("turnLabel");
+const turnDot=document.getElementById("turnDot");
+const winnerBanner=document.getElementById("winnerBanner");
+const p2Label=document.getElementById("p2Label");
+const s1El=document.getElementById("s1");
+const s2El=document.getElementById("s2");
+
+// result modal elements
+const resultBackdrop = document.getElementById("resultBackdrop");
+const resultTitleEl = document.getElementById("resultTitle");
+const resultPointsEl = document.getElementById("resultPoints");
+const resultPlayAgainBtn = document.getElementById("resultPlayAgain");
+
+let submitted = false; // prevent double submit for same result
+
+function init(){
+    board=Array.from({length:ROWS},()=>Array(COLS).fill(0));
+    cur=1; over=false;
+    isDropping = false;
+    winnerBanner.style.display="none";
+    updateTurnUI();
+    boardEl.innerHTML="";
+
+    // Columns
+    for(let c=0;c<COLS;c++){
+        let b=document.createElement("button");
+        b.className="col-button";
+        b.innerHTML='<div class="col-arrow"></div>';
+        b.onclick=()=>clickCol(c);
+        boardEl.appendChild(b);
+    }
+    // Slots
+    for(let r=0;r<ROWS;r++){
+        for(let c=0;c<COLS;c++){
+            let s=document.createElement("div");
+            s.className="slot";
+            s.innerHTML='<div class="hole"></div>';
+            s.dataset.row=r; s.dataset.col=c;
+            boardEl.appendChild(s);
+        }
+    }
+    
+    hideResultModal();
+}
+
+function updateTurnUI(){
+    turnLabel.textContent=cur===1?"PLAYER 1":(vsCPU?"COMPUTER":"PLAYER 2");
+    turnDot.style.background=cur===1?"var(--accent1)":"var(--accent2)";
+    turnDot.style.boxShadow=cur===1?"var(--glow1)":"var(--glow2)";
+}
+
+function findRow(b, c){
+    for(let r=ROWS-1;r>=0;r--) if(b[r][c]===0) return r;
+    return -1;
+}
+
+async function clickCol(c){
+    // Added isDropping check here
+    if(isDropping || over || (vsCPU && cur===2)) return;
+
+    const r=findRow(board,c);
+    if(r===-1) return;
+
+    isDropping = true; // Lock input
+
+    const playerMoving = cur;
+
+    await makeMove(r,c, cur);
+    
+    isDropping = false; // Unlock input
+
+    // If vs CPU and P1 just moved, CPU moves next
+    if(!over && vsCPU && playerMoving === 1){
+        await new Promise(r=>setTimeout(r,400));
+        const bestCol = getBestMove(board);
+        const cr = findRow(board, bestCol);
+        if(cr!==-1) await makeMove(cr, bestCol, 2);
+    }
+}
+
+async function makeMove(r,c,p){
+    await animateDrop(r,c,p);
+    board[r][c]=p;
+    
+    const hole=boardEl.querySelector(`.slot[data-row="${r}"][data-col="${c}"] .hole`);
+    hole.style.background=p===1?"var(--accent1)":"var(--accent2)";
+    hole.style.boxShadow=p===1?"var(--glow1)":"var(--glow2)";
+    
+    if(checkWin(board, p)){
+        finish(p);
+    } else if(board.every(row=>row.every(v=>v!==0))){
+        draw();
+    } else {
+        cur = p===1?2:1;
+        updateTurnUI();
+    }
+}
+
+/* --- INTELLIGENT AI (Minimax Depth 4) --- */
+function getBestMove(b){
+    for(let c=0;c<COLS;c++){
+        let r=findRow(b,c);
+        if(r!==-1){
+            b[r][c]=2;
+            if(checkWin(b,2)){ b[r][c]=0; return c; }
+            b[r][c]=0;
+        }
+    }
+    for(let c=0;c<COLS;c++){
+        let r=findRow(b,c);
+        if(r!==-1){
+            b[r][c]=1;
+            if(checkWin(b,1)){ b[r][c]=0; return c; }
+            b[r][c]=0;
+        }
+    }
+    let bestScore = -Infinity;
+    let move = 3;
+    const order = [3,2,4,1,5,0,6]; 
+    
+    for(let i=0; i<COLS; i++){
+        let c = order[i];
+        let r = findRow(b,c);
+        if(r!==-1){
+            b[r][c]=2;
+            let score = minimax(b, 4, -Infinity, Infinity, false);
+            b[r][c]=0;
+            if(score > bestScore){ bestScore = score; move = c; }
+        }
+    }
+    return move;
+}
+
+function minimax(b, depth, alpha, beta, isMax){
+    let result = checkGameState(b);
+    if(result !== null) return result;
+    if(depth === 0) return scoreBoard(b, 2);
+
+    if(isMax){
+        let maxEval = -Infinity;
+        for(let c=0;c<COLS;c++){
+            let r=findRow(b,c);
+            if(r!==-1){
+                b[r][c]=2;
+                let eval = minimax(b, depth-1, alpha, beta, false);
+                b[r][c]=0;
+                maxEval = Math.max(maxEval, eval);
+                alpha = Math.max(alpha, eval);
+                if(beta <= alpha) break;
+            }
+        }
+        return maxEval;
+    } else {
+        let minEval = Infinity;
+        for(let c=0;c<COLS;c++){
+            let r=findRow(b,c);
+            if(r!==-1){
+                b[r][c]=1;
+                let eval = minimax(b, depth-1, alpha, beta, true);
+                b[r][c]=0;
+                minEval = Math.min(minEval, eval);
+                beta = Math.min(beta, eval);
+                if(beta <= alpha) break;
+            }
+        }
+        return minEval;
+    }
+}
+
+function checkGameState(b){
+    if(checkWin(b, 2)) return 100000;
+    if(checkWin(b, 1)) return -100000;
+    if(b.every(row=>row.every(v=>v!==0))) return 0;
+    return null;
+}
+
+function scoreBoard(b, piece){
+    let score = 0;
+    let centerArr = [];
+    for(let r=0;r<ROWS;r++) centerArr.push(b[r][3]);
+    let centerCount = centerArr.filter(x => x===piece).length;
+    score += centerCount * 3;
+
+    for(let r=0;r<ROWS;r++){
+        for(let c=0;c<COLS;c++){
+            if(c<=COLS-4) score += evalWindow(b[r][c], b[r][c+1], b[r][c+2], b[r][c+3], piece);
+            if(r<=ROWS-4) score += evalWindow(b[r][c], b[r+1][c], b[r+2][c], b[r+3][c], piece);
+            if(r<=ROWS-4 && c<=COLS-4) score += evalWindow(b[r][c], b[r+1][c+1], b[r+2][c+2], b[r+3][c+3], piece);
+            if(r>=3 && c<=COLS-4) score += evalWindow(b[r][c], b[r-1][c+1], b[r-2][c+2], b[r-3][c+3], piece);
+        }
+    }
+    return score;
+}
+
+function evalWindow(a,b,c,d, piece){
+    let w = [a,b,c,d];
+    let opp = piece===1?2:1;
+    let count = w.filter(x=>x===piece).length;
+    let empty = w.filter(x=>x===0).length;
+    let oppCount = w.filter(x=>x===opp).length;
+
+    if(count===4) return 100;
+    if(count===3 && empty===1) return 5;
+    if(count===2 && empty===2) return 2;
+    if(oppCount===3 && empty===1) return -4;
+    return 0;
+}
+
+/* --- GAME LOGIC --- */
+function checkWin(b, p){
+    for(let r=0;r<ROWS;r++)
+        for(let c=0;c<COLS-3;c++)
+            if(b[r][c]===p&&b[r][c+1]===p&&b[r][c+2]===p&&b[r][c+3]===p) return true;
+    for(let r=0;r<ROWS-3;r++)
+        for(let c=0;c<COLS;c++)
+            if(b[r][c]===p&&b[r+1][c]===p&&b[r+2][c]===p&&b[r+3][c]===p) return true;
+    for(let r=0;r<ROWS-3;r++)
+        for(let c=0;c<COLS-3;c++)
+            if(b[r][c]===p&&b[r+1][c+1]===p&&b[r+2][c+2]===p&&b[r+3][c+3]===p) return true;
+    for(let r=3;r<ROWS;r++)
+        for(let c=0;c<COLS-3;c++)
+            if(b[r][c]===p&&b[r-1][c+1]===p&&b[r-2][c+2]===p&&b[r-3][c+3]===p) return true;
+    return false;
+}
+
+function animateDrop(r,c,p){
+    return new Promise(res=>{
+        const targetSlot=boardEl.querySelector(`.slot[data-row="${r}"][data-col="${c}"]`);
+        const slotRect=targetSlot.getBoundingClientRect();
+        const buttons = boardEl.querySelectorAll(".col-button");
+        const arrowRect = buttons[c].getBoundingClientRect();
+
+        const chip=document.createElement("div");
+        chip.className="chip "+(p===1?"p1":"p2");
+        const chipSize=Math.min(slotRect.width*0.85, slotRect.height*0.85);
+        chip.style.width=chipSize+"px"; chip.style.height=chipSize+"px";
+
+        const sx=arrowRect.left+(arrowRect.width-chipSize)/2;
+        const sy=boardEl.getBoundingClientRect().top-chipSize-5;
+        chip.style.left=sx+"px"; chip.style.top=sy+"px";
+
+        document.body.appendChild(chip);
+        requestAnimationFrame(()=>{
+            const tx=slotRect.left+(slotRect.width-chipSize)/2;
+            const ty=slotRect.top+(slotRect.height-chipSize)/2;
+            chip.style.transform=`translate(${tx-sx}px,${ty-sy}px)`;
+            setTimeout(()=>{ chip.remove(); res(); },520);
+        });
+    });
+}
+
+// --------------------
+// Result handling
+// --------------------
+function showResultModal(title, zapcoins) {
+    resultTitleEl.textContent = title;
+    resultPointsEl.textContent = zapcoins;
+    resultBackdrop.style.display = 'flex';
+    resultBackdrop.setAttribute('aria-hidden', 'false');
+}
+
+function hideResultModal() {
+    resultBackdrop.style.display = 'none';
+    resultBackdrop.setAttribute('aria-hidden', 'true');
+    submitted = false;
+}
+
+// --------------------
+// Modified finish() and draw()
+// --------------------
+async function finish(p){
+    over=true;
+    scores[p]++;
+    updateScores();
+    
+    // Determine Winning Title
+    let titleText = "";
+    if (vsCPU) {
+        titleText = (p === 1) ? "Player 1 Wins!" : "Computer Wins!";
+    } else {
+        titleText = (p === 1) ? "Player 1 Wins!" : "Player 2 Wins!";
+    }
+
+    winnerBanner.innerHTML = `<div class="winner-text">${titleText.toUpperCase()}</div><button class="replay-btn" onclick="init()">PLAY AGAIN</button>`;
+    winnerBanner.style.display="flex";
+
+    // Scoring Logic:
+    if (p === 1 && !submitted) {
+        if(vsCPU) {
+            // Player 1 beat CPU
+            submitted = true;
+            const scoreToSend = 1;     // Backend logic: 1 score = 50 zapcoins
+            const displayCoins = 50;   // Display what the user will get
+            
+            showResultModal("Player 1 Wins!", displayCoins);
+
+            // Send score '1' to server
+            await (window.submitFinalScore ? window.submitFinalScore(scoreToSend, 'connect_4', { metadata: { client: 'connect4_html', approx_points: displayCoins } }) : null);
+        } else {
+            // Player 1 beat Human opponent
+            // Zero points for multiplayer
+            showResultModal("Player 1 Wins!", 0);
+        }
+    } else {
+        // CPU won or P2 won or already submitted
+        showResultModal(titleText, 0);
+    }
+}
+
+async function draw(){
+    over=true;
+    winnerBanner.innerHTML = `<div class="winner-text">DRAW!</div><button class="replay-btn" onclick="init()">PLAY AGAIN</button>`;
+    winnerBanner.style.display="flex";
+    
+    // Draw = 0 points
+    showResultModal("Draw!", 0);
+}
+
+// --------------------
+// rest of code
+// --------------------
+function updateScores(){
+    s1El.innerText = scores[1];
+    s2El.innerText = scores[2];
+}
+
+document.getElementById("resetBtn").onclick=()=>{
+    scores={1:0,2:0}; updateScores(); init();
+}
+document.getElementById("oppBtn").onclick=()=>document.getElementById("overlay").style.display="flex";
+document.getElementById("humanBtn").onclick=()=>{
+    vsCPU=false; p2Label.innerText="P2:"; 
+    scores={1:0,2:0}; updateScores();
+    document.getElementById("overlay").style.display="none"; init();
+}
+document.getElementById("cpuBtn").onclick=()=>{
+    vsCPU=true; p2Label.innerText="CPU:";
+    scores={1:0,2:0}; updateScores();
+    document.getElementById("overlay").style.display="none"; init();
+}
+
+resultPlayAgainBtn.addEventListener('click', () => {
+    hideResultModal();
+    init();
+});
+
+window.onload=init;
+</script>
+
+</body>
+</html>

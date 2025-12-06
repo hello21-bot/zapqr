@@ -1,0 +1,242 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - zapqr</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href='https://fonts.googleapis.com/css?family=Momo Trust Display' rel='stylesheet'>
+<style>
+:root {
+--brand-green: #38a700;
+}
+
+body {
+font-family: 'Momo Trust Display', sans-serif;
+/* Creates the colorful "aurora" background (will be covered by GIF) */
+background: radial-gradient(circle at 100% 0%, rgba(138, 43, 226, 0.4) 0%, rgba(138, 43, 226, 0) 30%),
+radial-gradient(circle at 0% 100%, rgba(75, 0, 130, 0.6) 0%, rgba(75, 0, 130, 0) 40%);
+background-color: #000;
+background-attachment: fixed;
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 1rem;
+position: relative; /* Added for stacking context */
+overflow: hidden; /* Added to contain background */
+}
+
+/* Container for the background GIF */
+#background-gif-container {
+position: fixed; /* Stays in place */
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 0; /* Sits behind the content */
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+/* This path is set based on your file location: .../static/loginbg.gif */
+background-image: url("{% static 'loginbg.gif' %}");
+}
+
+/* Custom class for the "frosted glass" effect */
+.glass-panel {
+/* Translucent background */
+background: rgba(26, 26, 26, 0.4);
+/* Backdrop blur */
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+/* Soft border */
+border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Custom style for the translucent input */
+.input-custom {
+background: rgba(255, 255, 255, 0.05);
+border: 1px solid rgba(255, 255, 255, 0.1);
+transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Focus style for the input */
+.input-custom:focus {
+outline: none;
+border-color: rgba(56, 167, 0, 0.5); /* Use rgba version of brand-green */
+box-shadow: 0 0 10px rgba(56, 167, 0, 0.3);
+}
+
+/* Custom style for the "Continue" button (now semi-opaque white) */
+.btn-custom-outline {
+background: transparent;
+border: 2px solid rgba(255, 255, 255, 0.8); /* Less opaque border */
+color: rgba(255, 255, 255, 0.8); /* Less opaque text */
+transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.btn-custom-outline:hover {
+background-color: white; /* Fully opaque on hover */
+color: #000; /* Black text on white hover */
+border-color: white; /* Fully opaque border on hover */
+}
+</style>
+
+<script>
+tailwind.config = {
+theme: {
+extend: {
+colors: {
+'brand-green': '#38a700', // Set the custom green
+}
+}
+}
+}
+</script>
+</head>
+<body class="text-white">
+
+<div id="background-gif-container"></div>
+
+<div class="w-full max-w-sm flex flex-col gap-6 relative z-10">
+
+<header class="glass-panel w-full p-4 rounded-3xl">
+<nav class="flex justify-between items-center">
+<a href="{% url 'about' %}" class="text-xs sm:text-sm text-gray-300 hover:text-white transition-colors">About Us</a>
+<a href="{% url 'follow' %}" class="text-xs sm:text-sm text-gray-300 hover:text-white transition-colors">Follow Us</a>
+<a href="{% url 'founders' %}" class="text-xs sm:text-sm text-gray-300 hover:text-white transition-colors">Founders</a>
+
+<a href="{% url 'contact' %}" class="bg-brand-green text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-full hover:opacity-90 transition-opacity">
+Contact us
+</a>
+</nav>
+
+<div class="text-center mt-6 mb-2">
+<p class="text-gray-300 text-sm mb-2">Bored waiting for the food?</p>
+<h1 class="text-6xl font-bold tracking-tighter">zapqr.</h1>
+</div>
+</header>
+
+<main class="glass-panel w-full p-8 rounded-3xl">
+<div class="mb-6">
+<h2 class="text-4xl font-bold leading-tight">We are glad, <br> <span class="text-brand-green">You're back!</span></h2>
+<h3 class="text-3xl font-bold mt-2">Login.</h3>
+</div>
+
+<form action="#" method="POST" id="login-form" class="flex flex-col gap-5">
+{% csrf_token %}
+
+<div>
+<label for="gmail" class="block text-sm font-medium text-gray-200 mb-2">
+Enter Your Gmail:
+</label>
+<input
+type="email"
+id="gmail"
+name="gmail"
+placeholder="example@gmail.com"
+class="input-custom w-full px-4 py-3 rounded-xl text-white text-sm"
+required
+>
+<p id="email-error" class="text-red-500 text-xs mt-2 hidden">Please enter a valid email address</p>
+</div>
+<button
+type="submit"
+class="btn-custom-outline w-full font-semibold py-3 rounded-xl text-lg"
+>
+CONTINUE
+</button>
+</form>
+
+<div class="text-center mt-6">
+<p class="text-sm text-gray-300">
+New here?
+<a href="{% url 'signup' %}" class="font-semibold text-brand-green hover:text-green-400 transition-colors">
+Signup!
+</a>
+</p>
+</div>
+</main>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+const loginForm = document.querySelector('#login-form');
+const emailInput = document.querySelector('#gmail');
+const emailError = document.querySelector('#email-error');
+// Get the CSRF token from the hidden input
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+loginForm.addEventListener('submit', function(event) {
+event.preventDefault();
+const emailValue = emailInput.value.trim();
+
+// 1. Client-side format validation
+if (!emailRegex.test(emailValue)) {
+emailError.textContent = 'Please enter a valid email address';
+emailError.classList.remove('hidden');
+return; // Stop here
+}
+emailError.classList.add('hidden');
+
+// 2. Server-side validation (check if email exists)
+// Make sure this URL is correct in your urls.py
+fetch('/signup/validate_email/', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+// Include the token in the request header
+'X-CSRFToken': csrfToken
+},
+body: JSON.stringify({
+email: emailValue
+})
+})
+.then(response => {
+// Check if the response is not OK (e.g., 404, 500)
+if (!response.ok) {
+// This will trigger the .catch() block
+throw new Error('Network response was not ok');
+}
+return response.json();
+})
+.then(data => {
+if (data.exists) {
+// Email exists!
+emailError.classList.add('hidden');
+console.log('Email found. Proceeding to next step.');
+
+// Example redirect (if your server sends back a URL):
+if (data.next_step_url) {
+window.location.href = data.next_step_url;
+}
+
+} else {
+// Email does not exist
+emailError.textContent = data.message || "Email not found. Please sign up.";
+emailError.classList.remove('hidden');
+}
+})
+.catch(error => {
+console.error('Error validating email:', error);
+emailError.textContent = 'An error occurred. Please try again.';
+emailError.classList.remove('hidden');
+});
+});
+
+// Optional: Hide error when user starts typing again
+emailInput.addEventListener('input', function() {
+if (!emailError.classList.contains('hidden')) {
+emailError.classList.add('hidden');
+}
+});
+});
+</script>
+
+</body>
+</html>

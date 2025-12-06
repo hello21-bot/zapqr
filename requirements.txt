@@ -1,0 +1,11 @@
+asgiref==3.10.0
+certifi==2025.10.5
+distlib==0.4.0
+Django==5.2.7
+filelock==3.20.0
+platformdirs==4.5.0
+sqlparse==0.5.3
+virtualenv==20.35.4
+gunicorn
+psycopg2-binary
+whitenoise

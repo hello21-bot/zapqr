@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Founders - Zapqr</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Momo+Trust+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Momo Trust Display', 'Inter', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'custom-dark': '#0a0a0a',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Embedded CSS -->
+    <style>
+        /* --- RED THEME VARIABLES --- */
+        :root {
+            --red-start: #F94A4D;
+            --red-end: #AB1010;
+        }
+
+        /* --- MANUAL PADDING & TAILWIND STYLES OVERRIDE --- */
+        #goBackButton {
+            /* Responsive Width Logic */
+            width: 80%; /* Wider on mobile for better touch target */
+            max-width: 320px; /* Cap width on larger screens */
+            display: block; /* Required for margin auto */
+            margin: 0 auto; /* Auto margins center it perfectly */
+            
+            font-size: 1.25rem; /* Slightly smaller text for better fit */
+            font-weight: 600; 
+            color: #fff; 
+            border-radius: 9999px; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.1); 
+            
+            /* High priority padding overrides */
+            padding-top: 1rem !important; 
+            padding-bottom: 1rem !important;
+            padding-left: 1.5rem !important;
+            padding-right: 1.5rem !important;
+            
+            transition: all 0.3s ease-in-out; 
+            transform: none; 
+            outline: none; 
+        }
+
+        @media (min-width: 640px) {
+            #goBackButton {
+                width: 60%;
+                font-size: 1.5rem;
+                padding-top: 1.25rem !important; 
+                padding-bottom: 1.25rem !important;
+            }
+        }
+
+        #goBackButton:hover {
+            transform: scale(1.02); 
+            box-shadow: 0 15px 20px -3px rgba(171, 16, 16, 0.5);
+        }
+        #goBackButton:active {
+            transform: scale(0.98); 
+        }
+
+        /* --- GLASS MORPHISM STYLES --- */
+        .glass-morphism-card {
+            background: linear-gradient(
+                180deg, 
+                rgba(10, 10, 10, 0.8), 
+                rgba(171, 16, 16, 0.25) 
+            ); 
+            backdrop-filter: blur(50px);
+            -webkit-backdrop-filter: blur(50px);
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            box-shadow: 
+             0 8px 32px rgba(0, 0, 0, 0.5), 
+             inset 0 1px 0 rgba(255, 255, 255, 0.1),
+             inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+            z-index: 10; 
+        }
+
+        /* Inner cards for founders */
+        .founder-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        
+        .founder-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .glass-morphism-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+        }
+
+        /* Custom gradient for the button */
+        .gradient-bg {
+            background: linear-gradient(90deg, var(--red-start) 0%, var(--red-end) 100%); 
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Styling for the decorative blobs */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--red-start) 0%, var(--red-end) 100%);
+            opacity: 0.6; 
+            filter: blur(40px);
+            z-index: 0; 
+        }
+        .top-blob {
+            top: -40px;
+            left: -40px;
+            width: 150px;
+            height: 150px;
+        }
+        .bottom-blob {
+            bottom: 40px;
+            right: -40px;
+            width: 120px;
+            height: 120px;
+            opacity: 0.4;
+        }
+        
+        @media (min-width: 640px) {
+            .top-blob { top: -60px; left: -60px; width: 200px; height: 200px; }
+            .bottom-blob { bottom: 50px; right: -60px; width: 150px; height: 150px; }
+        }
+
+        body {
+            min-height: 100vh;
+        }
+
+        .text-shadow-sm {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .role-text {
+            color: #F94A4D; 
+        }
+    </style>
+</head>
+<body class="bg-custom-dark font-sans text-gray-100 flex flex-col min-h-screen relative overflow-x-hidden">
+
+    <!-- Decorative blobs -->
+    <div class="blob top-blob"></div>
+    <div class="blob bottom-blob"></div>
+
+    <!-- Main content container -->
+    <div class="flex flex-col flex-grow w-full max-w-4xl mx-auto pt-4 pb-4 px-4 sm:pt-6 sm:pb-6 sm:px-6 relative z-10">
+        
+        <!-- Header Card -->
+        <div class="py-8 sm:py-10 px-4 sm:px-5 rounded-3xl mb-6 sm:mb-8 mt-2 sm:mt-4 text-center glass-morphism-card">
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white text-shadow-sm tracking-wide">Founders</h1>
+        </div>
+
+        <!-- Founders Grid Area -->
+        <div class="flex-grow grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-20 sm:mb-12">
+            
+            <!-- Founder 1: CEO -->
+            <div class="founder-card p-5 sm:p-6 flex flex-col">
+                <div class="mb-2 sm:mb-3">
+                    <span class="role-text font-bold tracking-wider text-xs sm:text-sm uppercase">CEO</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Devnarayan Kalarikkal</h2>
+                </div>
+                <p class="text-gray-300 font-body text-sm leading-relaxed flex-grow">
+                    Devnarayan oversees Zapqr’s overall strategy, product roadmap, and market expansion. Actively drives sales, designs brand communication, and builds the growth engine that powers Zapqr’s early traction. With a vision for QR-based interactive experiences, Leads the team through rapid development cycles and on-ground execution.
+                </p>
+            </div>
+
+            <!-- Founder 2: CTO -->
+            <div class="founder-card p-5 sm:p-6 flex flex-col">
+                <div class="mb-2 sm:mb-3">
+                    <span class="role-text font-bold tracking-wider text-xs sm:text-sm uppercase">CTO</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Mokssha Jain</h2>
+                </div>
+                <p class="text-gray-300 font-body text-sm leading-relaxed flex-grow">
+                    Mokssha designs Zapqr’s technical roadmap and leads engineering with focus on performance, reliability, and innovation. He oversees infrastructure, security, and development cycles ensuring ZapQR scales smoothly as the product grows. He is also pursuing BS Data Science at IIT Madras, further strengthening his technical foundation.
+                </p>
+            </div>
+
+            <!-- Founder 3: COO -->
+            <div class="founder-card p-5 sm:p-6 flex flex-col">
+                <div class="mb-2 sm:mb-3">
+                    <span class="role-text font-bold tracking-wider text-xs sm:text-sm uppercase">COO</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Nikhil Nair</h2>
+                </div>
+                <p class="text-gray-300 font-body text-sm leading-relaxed flex-grow">
+                    Nikhil oversees Zapqr’s daily operations, aligns cross-team workflows, and ensures every project moves from planning to execution smoothly. He coordinates with the CEO, CTO, and CMO to streamline decisions, maintain efficiency, and keep the team focused on priorities that drive growth.
+                </p>
+            </div>
+
+            <!-- Founder 4: CMO -->
+            <div class="founder-card p-5 sm:p-6 flex flex-col">
+                <div class="mb-2 sm:mb-3">
+                    <span class="role-text font-bold tracking-wider text-xs sm:text-sm uppercase">CMO</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Nhiraj Krishna</h2>
+                </div>
+                <p class="text-gray-300 font-body text-sm leading-relaxed flex-grow">
+                    Nhiraj manages Zapqr’s brand identity, marketing channels, and growth strategies. He plans campaigns, optimizes communication, and aligns marketing goals with the company’s broader vision. His work strengthens Zapqr’s presence and expands its reach across digital and offline spaces.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Sticky Bottom Button Area -->
+        <div class="sticky bottom-0 w-full pt-4 pb-8 z-20 pointer-events-none px-4">
+            <button 
+                id="goBackButton"
+                class="gradient-bg pointer-events-auto" 
+                onclick="history.back()"
+            >
+                Go back
+            </button>
+        </div>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,606 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Freaky Triangle</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+  <meta name="HandheldFriendly" content="true">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+   
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ui-pad: 12px;
+      --ui-btn-size: 88px;
+      --ui-btn-opacity: 0.16;
+      --ui-btn-active-opacity: 0.30;
+      --max-game-width: 420px;
+      font-family: 'Press Start 2P', cursive;
+    }
+    
+    html, body { 
+      height:100%; margin:0; padding:0; background:#111; 
+      -webkit-tap-highlight-color: rgba(0,0,0,0); 
+      overflow:hidden; overscroll-behavior:none;
+      color: white;
+    }
+    
+    .game-shell { 
+      box-sizing:border-box; 
+      min-height:100vh; 
+      width:100%; 
+      padding:0; 
+      display:flex; 
+      align-items:center; 
+      justify-content:center;
+    }
+    
+    .canvas-wrap { 
+      width:100%; 
+      max-width:var(--max-game-width); 
+      aspect-ratio:375/667; 
+      position:relative;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+    
+    canvas#game { 
+      width:100%; 
+      height:100%; 
+      display:block; 
+      touch-action:none;
+    }
+    
+    .controls { 
+      position:absolute; 
+      left:0; 
+      right:0; 
+      bottom:calc(var(--ui-pad) + 6px); 
+      display:flex; 
+      justify-content:space-between; 
+      pointer-events:none; 
+      padding:0 calc(var(--ui-pad)/2);
+    }
+    
+    .btn { 
+      pointer-events:auto; 
+      width:var(--ui-btn-size); 
+      height:var(--ui-btn-size); 
+      margin:0; 
+      border-radius:18px; 
+      display:flex; 
+      align-items:center; 
+      justify-content:center; 
+      user-select:none; 
+      -webkit-user-select:none; 
+      background:rgba(0,0,0,var(--ui-btn-opacity)); 
+      color:white; 
+      font-size:34px; 
+      font-weight:700; 
+      box-shadow:0 6px 12px rgba(0,0,0,0.16); 
+      transition:background 120ms, transform 80ms; 
+      backdrop-filter: blur(6px);
+    }
+    
+    .btn svg { width:42px; height:42px; display:block; }
+    .btn:active, .btn.active { background:rgba(0,0,0,var(--ui-btn-active-opacity)); transform:translateY(2px); }
+    
+    @media (pointer: fine) { 
+      .controls { display:none; }
+    }
+
+    /* Game Over Modal - Matching Flappy Bird Style */
+    #gb-game-over-modal { 
+      position: fixed; 
+      inset: 0; 
+      display: grid; 
+      place-items: center; 
+      z-index: 9999; 
+      pointer-events: none; 
+      margin: 0;
+    }
+    
+    #gb-game-over-modal.tgom-hidden { 
+      visibility: hidden; 
+      opacity: 0; 
+      transition: opacity .18s ease, visibility .18s ease;
+    }
+    
+    #gb-game-over-modal:not(.tgom-hidden) { 
+      visibility: visible; 
+      opacity: 1; 
+      pointer-events: auto;
+    }
+
+    .tgom-backdrop { 
+      position: absolute; 
+      inset: 0; 
+      background: linear-gradient(180deg, rgba(0,0,0,0.92), rgba(0,0,0,0.88)); 
+      backdrop-filter: blur(4px); 
+      z-index: 0;
+    }
+
+    .tgom-panel {
+      position: relative; 
+      z-index: 1; 
+      box-sizing: border-box; 
+      width: 100%; 
+      height: 100%;
+      padding: 48px 24px; 
+      display: flex; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center;
+      background: linear-gradient(180deg, rgba(11,11,11,0.02), rgba(15,15,15,0.02));
+      color: #e9f7f2; 
+      text-align: center;
+    }
+
+    .tgom-title { 
+      margin: 0 0 10px 0; 
+      font-size: clamp(20px, 5vw, 42px); 
+      color: #ffefb3; 
+      text-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    }
+    
+    .tgom-score { 
+      margin: 0 0 14px 0; 
+      font-size: clamp(16px, 3.6vw, 28px); 
+      color: #00e0c0;
+    }
+    
+    .tgom-award { 
+      margin: 12px 0 25px 0; 
+      color: #ffdca3; 
+      font-size: clamp(12px, 2.4vw, 18px);
+    }
+
+    .tgom-actions { 
+      display: flex; 
+      gap: 18px; 
+      justify-content: center; 
+      flex-wrap: wrap; 
+      margin-top: 6px;
+    }
+    
+    .tgom-btn { 
+      font-family: inherit; 
+      padding: 16px 22px; 
+      border-radius: 10px; 
+      border: none; 
+      cursor: pointer; 
+      font-size: clamp(12px, 2.2vw, 16px); 
+      min-width: 150px;
+    }
+    
+    .tgom-btn-primary { 
+      background: linear-gradient(180deg,#00e0c0,#00bfa0); 
+      color: #061010;
+    }
+    
+    .tgom-btn-secondary { 
+      background: linear-gradient(180deg,#ffe66d,#f1c84a); 
+      color: #111;
+    }
+  </style>
+</head>
+<body>
+
+{% csrf_token %}
+<script src="{% static 'js/submit-result.js' %}"></script>
+
+<div class="game-shell">
+  <div class="canvas-wrap">
+    <canvas id="game" aria-label="Freaky Triangle game"></canvas>
+
+    <div class="controls" id="controls">
+      <div id="leftBtn" class="btn"><svg viewBox="0 0 24 24"><path d="M15 18L9 12L15 6" stroke="white" stroke-width="2.4" fill="none"/></svg></div>
+      <div id="rightBtn" class="btn"><svg viewBox="0 0 24 24"><path d="M9 6L15 12L9 18" stroke="white" stroke-width="2.4" fill="none"/></svg></div>
+    </div>
+  </div>
+</div>
+
+<div id="gb-game-over-modal" class="tgom-hidden" role="dialog" aria-hidden="true">
+  <div class="tgom-backdrop"></div>
+  <div class="tgom-panel">
+    <h1 class="tgom-title">GAME OVER</h1>
+    <h2 id="tgom-final-score" class="tgom-score">SCORE: <span>0</span></h2>
+    <p id="tgom-award" class="tgom-award"></p>
+    <div class="tgom-actions">
+      <button id="tgom-restart" class="tgom-btn tgom-btn-primary">RESTART</button>
+      <button id="tgom-dashboard" class="tgom-btn tgom-btn-secondary">DASHBOARD</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================
+   MODAL CONTROLLER
+   ========================================= */
+const Modal = {
+  el: document.getElementById('gb-game-over-modal'),
+  score: document.querySelector('#tgom-final-score span'),
+  award: document.getElementById('tgom-award'),
+   
+  open(finalScore) {
+    this.score.innerText = finalScore;
+    this.award.innerText = "Zapcoins: " + Math.floor(finalScore / 100);
+    this.el.classList.remove('tgom-hidden');
+    this.el.setAttribute('aria-hidden', 'false');
+  },
+  close() {
+    this.el.classList.add('tgom-hidden');
+    this.el.setAttribute('aria-hidden', 'true');
+  }
+};
+
+// Button Logic
+document.getElementById('tgom-restart').onclick = () => {
+  Modal.close();
+  bird.y = BASE_H/2;
+  velocityY = 0;
+  score = 0;
+  gameActive = false;
+  gameOver = false;
+  init();
+};
+
+document.getElementById('tgom-dashboard').onclick = () => {
+  window.location.href = "{% url 'home' %}";
+};
+
+/* =========================================
+   GAME LOGIC (Doodle Jump)
+   ========================================= */
+
+if (screen.orientation && screen.orientation.lock) {
+  try { screen.orientation.lock('portrait'); } catch(e){}
+}
+
+document.addEventListener('gesturestart', e => e.preventDefault(), {passive:false});
+window.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
+window.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
+
+const canvas = document.getElementById('game');
+const context = canvas.getContext('2d');
+const BASE_W = 375, BASE_H = 667;
+
+function setupCanvasResolution() {
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  canvas.width = BASE_W * dpr;
+  canvas.height = BASE_H * dpr;
+  context.setTransform(dpr,0,0,dpr,0,0);
+}
+setupCanvasResolution();
+window.addEventListener('resize', setupCanvasResolution);
+
+const bgImg = new Image(), 
+      doodlerLeftImg = new Image(), 
+      doodlerRightImg = new Image(),
+      platformImg = new Image(), 
+      platformBrokenImg = new Image();
+
+let doodlerImg = doodlerRightImg;
+let imagesLoaded = 0;
+let platformWidth = 65, platformHeight = 20, doodleLogicalWidth = 40, doodleLogicalHeight = 60;
+
+function computeSpriteSizes() {
+  if (platformImg.naturalWidth) {
+    platformHeight = Math.round(platformImg.naturalHeight * (platformWidth/platformImg.naturalWidth));
+  }
+  if (doodlerRightImg.naturalWidth) {
+    doodleLogicalHeight = Math.round(doodlerRightImg.naturalHeight * (doodleLogicalWidth/doodlerRightImg.naturalWidth));
+  }
+}
+
+function onImageLoad(){ 
+  if (++imagesLoaded === 5){ 
+    computeSpriteSizes(); 
+    init(); 
+    loop(); 
+  } 
+}
+
+bgImg.onload = onImageLoad;
+doodlerLeftImg.onload = onImageLoad;
+doodlerRightImg.onload = onImageLoad;
+platformImg.onload = onImageLoad;
+platformBrokenImg.onload = onImageLoad;
+
+bgImg.src = "{% static 'doodlejumpbg.png' %}?v=2";
+doodlerLeftImg.src = "{% static 'doodler-left.png' %}?v=2";
+doodlerRightImg.src = "{% static 'doodler-right.png' %}?v=2";
+platformImg.src = "{% static 'platform.png' %}?v=2";
+platformBrokenImg.src = "{% static 'platform-broken.png' %}?v=2";
+
+let platformStart = BASE_H - 50;
+
+// Physics Constants
+const gravity = 0.36;
+let drag = 0.22;
+let bounceVelocity = -14.0;
+const platformBrokenProb = 0.1;
+
+const BASE_MIN_PLATFORM_SPACE = 25;
+const BASE_MAX_PLATFORM_SPACE = 35;
+const PLATFORM_SPACE_GROWTH_PER_SCORE = 0.0004;
+const PLATFORM_SPACE_MAX_INCREASE = 40;
+
+let minPlatformSpace = BASE_MIN_PLATFORM_SPACE;
+let maxPlatformSpace = BASE_MAX_PLATFORM_SPACE;
+
+let platforms = [], doodle, playerDir = 0, keydown = false, prevDoodleY, score = 0;
+let gameActive = false;
+let gameOver = false;
+
+const H_SPEED_KEY = 4.0;
+const H_SPEED_TOUCH = 4.5;
+const H_SPEED_TAP = 4.8;
+
+function random(a,b){ return Math.random()*(b-a)+a; }
+
+function init() {
+  gameOver = false;
+  score = 0;
+  minPlatformSpace = BASE_MIN_PLATFORM_SPACE;
+  maxPlatformSpace = BASE_MAX_PLATFORM_SPACE;
+  platformStart = BASE_H - 50;
+
+  const w = doodleLogicalWidth, h = doodleLogicalHeight;
+  platforms = [{ x: BASE_W/2 - platformWidth/2, y: platformStart, type:'normal' }];
+
+  doodle = { width:w, height:h, x:BASE_W/2-w/2, y:platformStart-h, dx:0, dy:0 };
+  prevDoodleY = doodle.y;
+
+  let y = platformStart;
+  while (y > 0) {
+    const scoreFactor = Math.min(1, score * PLATFORM_SPACE_GROWTH_PER_SCORE);
+    const extra = Math.round(PLATFORM_SPACE_MAX_INCREASE * scoreFactor);
+    const curMinSpace = BASE_MIN_PLATFORM_SPACE + Math.min(extra, PLATFORM_SPACE_MAX_INCREASE);
+    const curMaxSpace = BASE_MAX_PLATFORM_SPACE + Math.min(Math.round(extra * 1.2), Math.round(PLATFORM_SPACE_MAX_INCREASE * 1.2));
+
+    y -= platformHeight + random(curMinSpace, curMaxSpace);
+    let x;
+    do { x = random(25, BASE_W-25-platformWidth); }
+    while(y > BASE_H/2 && x > BASE_W/2-platformWidth*1.5 && x < BASE_W/2+platformWidth/2);
+    platforms.push({ x, y, type: Math.random() < platformBrokenProb ? 'broken':'normal' });
+  }
+}
+
+function loop() {
+  requestAnimationFrame(loop);
+
+  context.clearRect(0,0,BASE_W,BASE_H);
+  context.drawImage(bgImg,0,0,BASE_W,BASE_H);
+
+  if (!gameActive) {
+    if (doodlerImg) context.drawImage(doodlerImg, doodle.x, doodle.y, doodle.width, doodle.height);
+    drawStartText();
+    return;
+  }
+
+  if (gameOver) return;
+
+  doodle.dy += gravity;
+
+  if (doodle.y < BASE_H/2 && doodle.dy < 0) {
+    platforms.forEach(p => p.y += -doodle.dy);
+    
+    // CHANGED: Reduced score increase rate by 10x
+    score += (-doodle.dy) / 10;
+
+    while (platforms[platforms.length-1].y > 0) {
+      const scoreFactor = Math.min(1, score * PLATFORM_SPACE_GROWTH_PER_SCORE);
+      const extra = Math.round(PLATFORM_SPACE_MAX_INCREASE * scoreFactor);
+
+      const curMinSpace = BASE_MIN_PLATFORM_SPACE + Math.min(extra, PLATFORM_SPACE_MAX_INCREASE);
+      const curMaxSpace = BASE_MAX_PLATFORM_SPACE + Math.min(Math.round(extra * 1.2), Math.round(PLATFORM_SPACE_MAX_INCREASE * 1.2));
+
+      platforms.push({
+        x: random(25, BASE_W-25-platformWidth),
+        y: platforms.at(-1).y - (platformHeight + random(curMinSpace, curMaxSpace)),
+        type: Math.random() < platformBrokenProb ? 'broken':'normal'
+      });
+    }
+  } else {
+    doodle.y += doodle.dy;
+  }
+
+  if (!keydown){
+    if (playerDir < 0) {
+      doodle.dx += drag;
+      if (doodle.dx > 0) { doodle.dx = 0; playerDir = 0; }
+    } else if (playerDir > 0) {
+      doodle.dx -= drag;
+      if (doodle.dx < 0) { doodle.dx = 0; playerDir = 0; }
+    }
+  }
+
+  doodle.x += doodle.dx;
+  if (doodle.x + doodle.width < 0) doodle.x = BASE_W;
+  else if (doodle.x > BASE_W) doodle.x = -doodle.width;
+
+  for (let i = platforms.length-1; i>=0; i--){
+    const p = platforms[i];
+    const img = p.type==='broken' ? platformBrokenImg : platformImg;
+    if (img) context.drawImage(img,p.x,p.y,platformWidth,platformHeight);
+
+    if (doodle.dy>0 &&
+        prevDoodleY + doodle.height <= p.y &&
+        doodle.x < p.x + platformWidth &&
+        doodle.x + doodle.width > p.x &&
+        doodle.y < p.y + platformHeight &&
+        doodle.y + doodle.height > p.y){
+      if (p.type==='broken') {
+        platforms.splice(i,1);
+      } else {
+        doodle.y = p.y - doodle.height;
+        doodle.dy = bounceVelocity;
+      }
+    }
+  }
+
+  doodlerImg = playerDir===-1 ? doodlerLeftImg : doodlerRightImg;
+  if (doodlerImg) context.drawImage(doodlerImg,doodle.x,doodle.y,doodle.width,doodle.height);
+
+  prevDoodleY = doodle.y;
+
+  platforms = platforms.filter(p=>p.y<BASE_H);
+
+  const MAX_PLATFORMS = 200;
+  if (platforms.length > MAX_PLATFORMS) {
+    platforms.splice(0, platforms.length - MAX_PLATFORMS);
+  }
+
+  // Score display - matching Flappy Bird style
+  context.fillStyle = "white";
+  context.font = "18px 'Press Start 2P'";
+  context.strokeStyle = "black";
+  context.lineWidth = 4;
+  context.strokeText("Score: " + Math.floor(score), 20, 50);
+  context.fillText("Score: " + Math.floor(score), 20, 50);
+
+  if (doodle.y > BASE_H){
+    gameOver = true;
+    gameActive = false;
+    onGameOver(score);
+  }
+}
+
+function drawStartText() {
+  context.fillStyle = "#d5eaed";
+  context.font = "24px 'Press Start 2P'";
+  context.textAlign = "center";
+  context.lineWidth = 3;
+  context.strokeStyle = "black";
+   
+  context.strokeText("FREAKY TRIANGLE", BASE_W/2, BASE_H/2 - 80);
+  context.fillText("FREAKY TRIANGLE", BASE_W/2, BASE_H/2 - 80);
+
+  context.fillStyle = "rgba(0,0,0,0.5)";
+  context.beginPath();
+  context.roundRect(BASE_W/2 - 100, BASE_H/2 - 40, 200, 80, 10);
+  context.fill();
+
+  context.fillStyle = "#d5eaed";
+  context.font = "20px 'Press Start 2P'";
+  context.fillText("START", BASE_W/2, BASE_H/2 + 10);
+  context.textAlign = "start";
+}
+
+function handleInput(e) {
+  if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
+   
+  if (e.type === 'touchstart') {
+    e.preventDefault();
+  }
+
+  if (!gameActive) {
+    gameActive = true;
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!gameActive && (e.code === "Space" || e.code === "ArrowUp")) {
+    gameActive = true;
+  }
+  if (e.which===37){ keydown=true; playerDir=-1; doodle.dx = -H_SPEED_KEY; }
+  if (e.which===39){ keydown=true; playerDir=1; doodle.dx = H_SPEED_KEY; }
+});
+
+document.addEventListener('keyup', ()=> keydown=false);
+document.addEventListener('touchstart', handleInput, {passive: false});
+document.addEventListener('mousedown', handleInput);
+
+let touchState = { left:false, right:false };
+const leftBtn = document.getElementById('leftBtn'), 
+      rightBtn = document.getElementById('rightBtn');
+
+function updateMovementFromTouch(){
+  if(touchState.left && !touchState.right){ 
+    keydown=true; playerDir=-1; doodle.dx = -H_SPEED_TOUCH; 
+  }
+  else if(touchState.right && !touchState.left){ 
+    keydown=true; playerDir=1; doodle.dx = H_SPEED_TOUCH; 
+  }
+  else keydown=false;
+}
+
+leftBtn.addEventListener('pointerdown', e => { 
+  e.preventDefault(); 
+  leftBtn.classList.add('active'); 
+  touchState.left=true; 
+  updateMovementFromTouch(); 
+});
+
+leftBtn.addEventListener('pointerup', e => { 
+  e.preventDefault(); 
+  leftBtn.classList.remove('active'); 
+  touchState.left=false; 
+  updateMovementFromTouch(); 
+});
+
+rightBtn.addEventListener('pointerdown', e => { 
+  e.preventDefault(); 
+  rightBtn.classList.add('active'); 
+  touchState.right=true; 
+  updateMovementFromTouch(); 
+});
+
+rightBtn.addEventListener('pointerup', e => { 
+  e.preventDefault(); 
+  rightBtn.classList.remove('active'); 
+  touchState.right=false; 
+  updateMovementFromTouch(); 
+});
+
+canvas.addEventListener('pointerdown', e=>{
+  if(!e.isPrimary) return;
+  const rect=canvas.getBoundingClientRect();
+  const ratio = (e.clientX - rect.left)/rect.width;
+  playerDir = ratio < 0.5 ? -1:1;
+  doodle.dx = ratio < 0.5 ? -H_SPEED_TAP : H_SPEED_TAP;
+  keydown=true;
+  setTimeout(()=>keydown=false,120);
+});
+
+canvas.addEventListener('contextmenu', e=>e.preventDefault());
+
+let djSubmitted = false;
+
+async function onGameOver(finalScore){
+  if (djSubmitted) return;
+  djSubmitted = true;
+
+  const raw = Math.floor(finalScore);
+   
+  Modal.open(raw);
+
+  try {
+    const awardedPoints = Math.floor(raw / 100);
+    if(window.submitFinalScore) {
+      await window.submitFinalScore(raw, 'doodle_jump', { 
+        metadata: { client:'doodle_html', approx_points: awardedPoints }
+      });
+    }
+  } catch(e){
+    // silent fail
+  }
+   
+  djSubmitted = false;
+}
+
+if (imagesLoaded===5){ 
+  computeSpriteSizes(); 
+  init(); 
+  loop(); 
+}
+</script>
+
+</body>
+</html>

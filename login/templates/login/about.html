@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Momo+Trust+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Momo Trust Display', 'Inter', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'custom-dark': '#0a0a0a',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Embedded CSS -->
+    <style>
+        /* --- RESPONSIVE BUTTON STYLES --- */
+        #goBackButton {
+            /* Mobile First Width: 80% for easy tapping */
+            width: 80%; 
+            max-width: 320px; /* Never gets too huge */
+            display: block; 
+            margin: 0 auto; /* Center alignment */
+            
+            font-size: 1.125rem; /* ~18px for readability */
+            font-weight: 600; 
+            color: #fff; 
+            border-radius: 9999px; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+            
+            /* Generous padding for touch targets */
+            padding-top: 1rem !important; 
+            padding-bottom: 1rem !important;
+            padding-left: 1.5rem !important;
+            padding-right: 1.5rem !important;
+            
+            transition: all 0.3s ease-in-out; 
+            transform: none; 
+            outline: none; 
+        }
+
+        /* Desktop Scaling: Reduce width to 60% on larger screens */
+        @media (min-width: 640px) {
+            #goBackButton {
+                width: 60%;
+                font-size: 1.5rem;
+                padding-top: 1.25rem !important; 
+                padding-bottom: 1.25rem !important;
+            }
+        }
+
+        #goBackButton:hover {
+            transform: scale(1.02); 
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5); 
+        }
+        #goBackButton:active {
+            transform: scale(0.98); 
+        }
+
+        /* --- GLASS MORPHISM (Blue Theme) --- */
+        .glass-morphism-card {
+            background: linear-gradient(
+                180deg, 
+                rgba(0, 0, 0, 0.7), 
+                rgba(26, 91, 149, 0.7) 
+            ); 
+            backdrop-filter: blur(50px);
+            -webkit-backdrop-filter: blur(50px);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 
+             0 8px 32px rgba(26, 91, 149, 0.4), 
+             inset 0 1px 0 rgba(255, 255, 255, 0.1),
+             inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+            z-index: 10; 
+        }
+
+        .glass-morphism-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.5),
+                transparent
+            );
+        }
+
+        /* --- GRADIENTS & BLOBS (Blue/Teal Theme) --- */
+        .gradient-bg {
+            background: linear-gradient(90deg, #1e40af 0%, #0c4a6e 100%); 
+            box-shadow: 0 4px 20px rgba(30, 64, 175, 0.4);
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #37cfbf 0%, #0e2d85 100%);
+            opacity: 0.8; 
+            filter: blur(40px);
+            z-index: 0; 
+        }
+        
+        /* Mobile Blob Sizes */
+        .top-blob {
+            top: -40px;
+            left: -40px;
+            width: 140px;
+            height: 140px;
+        }
+        .bottom-blob {
+            bottom: 40px;
+            right: -40px;
+            width: 120px;
+            height: 120px;
+            opacity: 0.5;
+        }
+        
+        /* Desktop Blob Scaling */
+        @media (min-width: 640px) {
+            .top-blob { top: -60px; left: -60px; width: 200px; height: 200px; }
+            .bottom-blob { bottom: 50px; right: -60px; width: 150px; height: 150px; }
+        }
+
+        body {
+            min-height: 100vh;
+        }
+
+        .text-shadow-sm {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Improved Readability for Mobile */
+        .content-area p {
+            text-align: left; /* Easier to read on mobile than centered */
+        }
+    </style>
+</head>
+<body class="bg-custom-dark font-sans text-gray-100 flex flex-col min-h-screen relative overflow-x-hidden">
+
+    <!-- Decorative blobs -->
+    <div class="blob top-blob"></div>
+    <div class="blob bottom-blob"></div>
+
+    <!-- Main content container -->
+    <div class="flex flex-col flex-grow w-full max-w-2xl mx-auto pt-4 pb-4 px-5 sm:pt-6 sm:pb-6 sm:px-8 relative z-10">
+        
+        <!-- Header Card -->
+        <div class="py-8 sm:py-10 px-4 sm:px-5 rounded-3xl mb-6 sm:mb-8 mt-4 sm:mt-6 text-center glass-morphism-card">
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white text-shadow-sm tracking-wide">About Us</h1>
+        </div>
+
+        <!-- Content Area -->
+        <!-- Added md:text-lg for larger screens, kept text-base (16px) for mobile -->
+        <div class="flex-grow content-area overflow-y-auto space-y-6 text-base sm:text-lg leading-relaxed text-gray-300 font-body">
+            <p>
+                At zapqr, we’re reimagining how people spend their waiting time. Instead of scrolling aimlessly or getting bored, customers can simply scan a QR code to play quick, fun games and earn real rewards. Our mission is to turn every idle moment — whether at a café, restaurant, or store — into a burst of entertainment and engagement. Waiting shouldn’t be dull; with zapqr, it’s rewarding.  
+            </p>
+            <p>
+                We believe every idle minute can be turned into a moment of joy, connection, and engagement. For businesses, zapqr creates a new channel to interact with customers, boost satisfaction, and build loyalty in a playful way. Our mission is simple: make every scan a spark of entertainment and every wait a rewarding experience.
+            </p>
+            
+            <!-- Spacer div -->
+            <div class="h-10"></div>
+        </div>
+
+        <!-- Sticky Bottom Button Area -->
+        <div class="sticky bottom-0 w-full pt-4 pb-8 z-20 pointer-events-none">
+            <button 
+                id="goBackButton"
+                class="gradient-bg pointer-events-auto" 
+                onclick="history.back()"
+            >
+                Go back
+            </button>
+        </div>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Momo+Trust+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Momo Trust Display', 'Inter', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'custom-dark': '#0a0a0a',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Embedded CSS -->
+    <style>
+        /* --- GREEN THEME VARIABLES --- */
+        :root {
+            --green-start: #119621;
+            --green-end: #05550f;
+        }
+
+        /* --- RESPONSIVE BUTTON STYLES (MATCHING OTHER PAGES) --- */
+        #goBackButton {
+            /* Mobile First Width: 80% for easy tapping */
+            width: 80%; 
+            max-width: 320px; 
+            display: block; 
+            margin: 0 auto; 
+            
+            font-size: 1.125rem; 
+            font-weight: 600; 
+            color: #fff; 
+            border-radius: 9999px; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+            
+            padding-top: 1rem !important; 
+            padding-bottom: 1rem !important;
+            padding-left: 1.5rem !important;
+            padding-right: 1.5rem !important;
+            
+            transition: all 0.3s ease-in-out; 
+            transform: none; 
+            outline: none; 
+        }
+
+        /* Desktop Scaling */
+        @media (min-width: 640px) {
+            #goBackButton {
+                width: 60%;
+                font-size: 1.5rem;
+                padding-top: 1.25rem !important; 
+                padding-bottom: 1.25rem !important;
+            }
+        }
+
+        #goBackButton:hover {
+            transform: scale(1.02); 
+            box-shadow: 0 0 0 4px rgba(17, 150, 33, 0.5); /* Green focus ring */
+        }
+        #goBackButton:active {
+            transform: scale(0.98); 
+        }
+
+        /* --- GLASS MORPHISM (GREEN THEME) --- */
+        .glass-morphism-card {
+            background: linear-gradient(
+                180deg, 
+                rgba(0, 0, 0, 0.7), 
+                rgba(11, 120, 24, 0.7) 
+            ); 
+            backdrop-filter: blur(50px);
+            -webkit-backdrop-filter: blur(50px);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 
+             0 8px 32px rgba(11, 120, 24, 0.4), 
+             inset 0 1px 0 rgba(255, 255, 255, 0.1),
+             inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+            z-index: 10; 
+        }
+
+        .glass-morphism-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.5),
+                transparent
+            );
+        }
+
+        /* --- GRADIENTS & BLOBS (GREEN THEME) --- */
+        .gradient-bg {
+            background: linear-gradient(90deg, var(--green-start) 0%, var(--green-end) 100%); 
+            box-shadow: 0 4px 20px rgba(17, 150, 33, 0.4);
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--green-start) 0%, var(--green-end) 100%);
+            opacity: 0.8; 
+            filter: blur(40px);
+            z-index: 0; 
+        }
+        
+        .top-blob {
+            top: -40px;
+            left: -40px;
+            width: 140px;
+            height: 140px;
+        }
+        .bottom-blob {
+            bottom: 40px;
+            right: -40px;
+            width: 120px;
+            height: 120px;
+            opacity: 0.5;
+        }
+        
+        @media (min-width: 640px) {
+            .top-blob { top: -60px; left: -60px; width: 200px; height: 200px; }
+            .bottom-blob { bottom: 50px; right: -60px; width: 150px; height: 150px; }
+        }
+
+        body {
+            min-height: 100vh;
+        }
+
+        .text-shadow-sm {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Contact Link Hover Effect */
+        .contact-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="bg-custom-dark font-sans text-gray-100 flex flex-col min-h-screen relative overflow-x-hidden">
+
+    <!-- Decorative blobs -->
+    <div class="blob top-blob"></div>
+    <div class="blob bottom-blob"></div>
+
+    <!-- Main content container -->
+    <div class="flex flex-col flex-grow w-full max-w-xl mx-auto pt-4 pb-4 px-5 sm:pt-6 sm:pb-6 sm:px-8 relative z-10">
+        
+        <!-- Header Card -->
+        <div class="py-8 sm:py-10 px-4 sm:px-5 rounded-3xl mb-8 mt-4 sm:mt-6 text-center glass-morphism-card">
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white text-shadow-sm tracking-wide">Contact Us</h1>
+        </div>
+
+        <!-- Content Area: Contact Links -->
+        <div class="flex-grow flex flex-col items-center justify-start space-y-6 sm:space-y-8 mt-4">
+            
+            <!-- Email Link -->
+            <a href="mailto:zapqrco@gmail.com" 
+               class="contact-link w-full max-w-sm flex items-center justify-center p-4 rounded-2xl border border-white/10 transition-all duration-300">
+                <!-- SVG Icon for Email -->
+                <svg class="w-8 h-8 mr-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                <span class="text-lg sm:text-xl font-medium text-white tracking-wide">zapqrco@gmail.com</span>
+            </a>
+
+            <!-- Phone Link 1 -->
+            <a href="tel:+919819734750" 
+               class="contact-link w-full max-w-sm flex items-center justify-center p-4 rounded-2xl border border-white/10 transition-all duration-300">
+                <!-- SVG Icon for Phone -->
+                <svg class="w-8 h-8 mr-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                </svg>
+                <div class="flex flex-col text-left">
+                    <span class="text-lg sm:text-xl font-bold text-white tracking-wide">Zapqr HQ</span>
+                    <span class="text-sm text-gray-300">+91 98197 34750</span>
+                </div>
+            </a>
+
+            <!-- Phone Link 2 -->
+            <a href="tel:+919769703663" 
+               class="contact-link w-full max-w-sm flex items-center justify-center p-4 rounded-2xl border border-white/10 transition-all duration-300">
+                <!-- SVG Icon for Phone -->
+                <svg class="w-8 h-8 mr-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                </svg>
+                <div class="flex flex-col text-left">
+                    <span class="text-lg sm:text-xl font-bold text-white tracking-wide">Zapqr Marketing</span>
+                    <span class="text-sm text-gray-300">+91 97697 03663</span>
+                </div>
+            </a>
+
+        </div>
+
+        <!-- Sticky Bottom Button Area -->
+        <div class="sticky bottom-0 w-full pt-4 pb-8 z-20 pointer-events-none">
+            <button 
+                id="goBackButton"
+                class="gradient-bg pointer-events-auto" 
+                onclick="history.back()"
+            >
+                Go back
+            </button>
+        </div>
+
+    </div>
+</body>
+</html>

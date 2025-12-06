@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Vendor Signup – zapqr</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 4px 25px rgba(0,0,0,0.1);
+      width: 420px;
+    }
+    h2 {
+      text-align: center;
+      color: #1e63e9;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 12px;
+      color: #333;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      background-color: #1e63e9;
+      color: white;
+      border: none;
+      padding: 12px;
+      margin-top: 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #154bb8;
+    }
+    .error {
+      color: #b91c1c;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Vendor Signup</h2>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <label for="owner_name">Owner’s Name</label>
+      <input type="text" name="owner_name" id="owner_name" value="{{ form.owner_name|default:'' }}" required>
+
+      <label for="owner_email">Owner’s Email ID</label>
+      <input type="email" name="owner_email" id="owner_email" value="{{ form.owner_email|default:'' }}" placeholder="email@example.com" required>
+
+      <label for="owner_phone">Owner’s Phone Number</label>
+      <input type="text" name="owner_phone" id="owner_phone" value="{{ form.owner_phone|default:'' }}" placeholder="10-digit number">
+
+      <label for="business_name">Business Name</label>
+      <input type="text" name="business_name" id="business_name" value="{{ form.business_name|default:'' }}" required>
+
+      <label for="business_address_line1">Business Address (Line 1: Street name, Landmark)</label>
+      <input type="text" name="business_address_line1" id="business_address_line1" value="{{ form.business_address_line1|default:'' }}" required>
+
+      <label for="business_city">Business Address (Line 2: City)</label>
+      <select name="business_city" id="business_city" required>
+        <option value="">-- Select city --</option>
+        {% for c in cities %}
+          <option value="{{ c }}" {% if form.business_city == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="business_contact">Business Contact (optional)</label>
+      <input type="text" name="business_contact" id="business_contact" value="{{ form.business_contact|default:'' }}" placeholder="10-digit number">
+
+      <label>Partnership Key:</label>
+    <input type="text" id="partnership_key" name="partnership_key" required placeholder="Please Enter your Partnership Key">
+
+    <p id="keyError" class="error"></p>
+
+      <button type="submit">Register</button>
+    </form>
+
+<script>
+    function validateForm() {
+      const key = document.getElementById("partnership_key").value;
+      const keyError = document.getElementById("keyError");
+      if (!/^\d{12}$/.test(key)) {
+        keyError.textContent = "Please enter valid key (12 digits)";
+        return false;
+      }
+      keyError.textContent = "";
+      return true;
+    }
+  </script>
+  
+</body>
+</html>
