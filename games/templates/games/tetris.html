@@ -660,5 +660,109 @@
     });
 
   </script>
+  <form id="csrf-form" style="display:none;">{% csrf_token %}</form>
+
+<script>
+(function(){
+    const INTERVAL_MS = 15000;
+    const HEARTBEAT_URL = "{% url 'heartbeat' %}";
+
+    function getCookie(name) {
+        const cookies = document.cookie ? document.cookie.split('; ') : [];
+        for (let i = 0; i < cookies.length; i++) {
+            const parts = cookies[i].split('=');
+            const cookieName = decodeURIComponent(parts.shift());
+            const cookieValue = parts.join('=');
+            if (cookieName === name) return decodeURIComponent(cookieValue);
+        }
+        return null;
+    }
+
+    const CSRF = getCookie('csrftoken');
+    let lastSent = performance.now();
+
+    function sendHeartbeat(deltaSeconds, options={keepalive:false}) {
+        if (!deltaSeconds || deltaSeconds <= 0) return;
+        const payload = JSON.stringify({ seconds: Math.round(deltaSeconds) });
+
+        try {
+            fetch(HEARTBEAT_URL, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF || ''
+                },
+                body: payload,
+                keepalive: options.keepalive === true,
+            });
+        } catch (e) {
+            if (navigator.sendBeacon) {
+                try {
+                    const blob = new Blob([payload], { type: 'application/json' });
+                    navigator.sendBeacon(HEARTBEAT_URL, blob);
+                } catch (be) {}
+            }
+        }
+    }
+
+    function tick() {
+        const now = performance.now();
+        const deltaMs = now - lastSent;
+        lastSent = now;
+        const deltaSeconds = Math.max(0, Math.round(deltaMs / 1000));
+        if (deltaSeconds > 0) sendHeartbeat(deltaSeconds);
+    }
+
+    const timerId = setInterval(tick, INTERVAL_MS);
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') {
+            const now = performance.now();
+            const deltaSeconds = Math.max(0, Math.round((now - lastSent) / 1000));
+            lastSent = now;
+            sendHeartbeat(deltaSeconds, { keepalive: true });
+        }
+    });
+
+    window.addEventListener('beforeunload', function () {
+        const now = performance.now();
+        const deltaSeconds = Math.max(0, Math.round((now - lastSent) / 1000));
+        lastSent = now;
+
+        if (deltaSeconds > 0) {
+            try {
+                fetch(HEARTBEAT_URL, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': CSRF || ''
+                    },
+                    body: JSON.stringify({ seconds: Math.round(deltaSeconds) }),
+                    keepalive: true
+                });
+            } catch (e) {
+                if (navigator.sendBeacon) {
+                    try {
+                        const blob = new Blob(
+                            [JSON.stringify({ seconds: Math.round(deltaSeconds) })],
+                            { type: 'application/json' }
+                        );
+                        navigator.sendBeacon(HEARTBEAT_URL, blob);
+                    } catch (be) {}
+                }
+            }
+        }
+    });
+
+    window.addEventListener('unload', function () {
+        clearInterval(timerId);
+    });
+
+    sendHeartbeat(1);
+})();
+</script>
+
 </body>
 </html>

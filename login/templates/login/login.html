@@ -16,7 +16,6 @@
 
 body {
 font-family: 'Momo Trust Display', sans-serif;
-/* Creates the colorful "aurora" background (will be covered by GIF) */
 background: radial-gradient(circle at 100% 0%, rgba(138, 43, 226, 0.4) 0%, rgba(138, 43, 226, 0) 30%),
 radial-gradient(circle at 0% 100%, rgba(75, 0, 130, 0.6) 0%, rgba(75, 0, 130, 0) 40%);
 background-color: #000;
@@ -26,62 +25,144 @@ display: flex;
 justify-content: center;
 align-items: center;
 padding: 1rem;
-position: relative; /* Added for stacking context */
-overflow: hidden; /* Added to contain background */
+position: relative;
+overflow: hidden;
 }
 
-/* Container for the background GIF */
 #background-gif-container {
-position: fixed; /* Stays in place */
+position: fixed;
 top: 0;
 left: 0;
 width: 100%;
 height: 100%;
-z-index: 0; /* Sits behind the content */
+z-index: 0;
 background-size: cover;
 background-position: center;
 background-repeat: no-repeat;
-/* This path is set based on your file location: .../static/loginbg.gif */
 background-image: url("{% static 'loginbg.gif' %}");
 }
 
-/* Custom class for the "frosted glass" effect */
 .glass-panel {
-/* Translucent background */
 background: rgba(26, 26, 26, 0.4);
-/* Backdrop blur */
 backdrop-filter: blur(20px);
 -webkit-backdrop-filter: blur(20px);
-/* Soft border */
 border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Custom style for the translucent input */
 .input-custom {
 background: rgba(255, 255, 255, 0.05);
 border: 1px solid rgba(255, 255, 255, 0.1);
 transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-/* Focus style for the input */
 .input-custom:focus {
 outline: none;
-border-color: rgba(56, 167, 0, 0.5); /* Use rgba version of brand-green */
+border-color: rgba(56, 167, 0, 0.5);
 box-shadow: 0 0 10px rgba(56, 167, 0, 0.3);
 }
 
-/* Custom style for the "Continue" button (now semi-opaque white) */
 .btn-custom-outline {
 background: transparent;
-border: 2px solid rgba(255, 255, 255, 0.8); /* Less opaque border */
-color: rgba(255, 255, 255, 0.8); /* Less opaque text */
+border: 2px solid rgba(255, 255, 255, 0.8);
+color: rgba(255, 255, 255, 0.8);
 transition: background-color 0.3s, color 0.3s, border-color 0.3s;
 }
 
 .btn-custom-outline:hover {
-background-color: white; /* Fully opaque on hover */
-color: #000; /* Black text on white hover */
-border-color: white; /* Fully opaque border on hover */
+background-color: white;
+color: #000;
+border-color: white;
+}
+
+/* Custom Dropdown Styles */
+.custom-select-wrapper {
+position: relative;
+}
+
+.custom-select-trigger {
+width: 100%;
+background: rgba(255, 255, 255, 0.05);
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 0.75rem;
+padding: 0.75rem 2.5rem 0.75rem 1rem;
+color: white;
+font-size: 0.875rem;
+transition: border-color 0.3s, box-shadow 0.3s;
+cursor: pointer;
+}
+
+.custom-select-trigger::placeholder {
+color: rgba(255, 255, 255, 0.5);
+}
+
+.custom-select-trigger:focus {
+outline: none;
+border-color: rgba(56, 167, 0, 0.5);
+box-shadow: 0 0 10px rgba(56, 167, 0, 0.3);
+}
+
+.custom-select-dropdown {
+position: absolute;
+top: 100%;
+left: 0;
+right: 0;
+margin-top: 0.5rem;
+background: rgba(26, 26, 26, 0.95);
+backdrop-filter: blur(20px);
+-webkit-backdrop-filter: blur(20px);
+border: 1px solid rgba(255, 255, 255, 0.15);
+border-radius: 0.75rem;
+max-height: 200px;
+overflow-y: auto;
+z-index: 1000;
+display: none;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.custom-select-dropdown::-webkit-scrollbar {
+width: 8px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-track {
+background: rgba(255, 255, 255, 0.05);
+border-radius: 4px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb {
+background: rgba(56, 167, 0, 0.5);
+border-radius: 4px;
+}
+
+.custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+background: rgba(56, 167, 0, 0.7);
+}
+
+.custom-select-dropdown.active {
+display: block;
+}
+
+.custom-select-option {
+padding: 0.75rem 1rem;
+color: white;
+font-size: 0.875rem;
+cursor: pointer;
+transition: background-color 0.2s;
+}
+
+.custom-select-option:hover {
+background: rgba(56, 167, 0, 0.2);
+}
+
+.custom-select-option.hidden {
+display: none;
+}
+
+.dropdown-icon {
+transition: transform 0.3s;
+}
+
+.custom-select-wrapper.open .dropdown-icon {
+transform: translateY(-50%) rotate(180deg);
 }
 </style>
 
@@ -90,7 +171,7 @@ tailwind.config = {
 theme: {
 extend: {
 colors: {
-'brand-green': '#38a700', // Set the custom green
+'brand-green': '#38a700',
 }
 }
 }
@@ -143,6 +224,35 @@ required
 >
 <p id="email-error" class="text-red-500 text-xs mt-2 hidden">Please enter a valid email address</p>
 </div>
+
+<div>
+<label for="location-trigger" class="block text-sm font-medium text-gray-200 mb-2">
+Select Your Location:
+</label>
+<div class="relative custom-select-wrapper">
+<input
+type="text"
+id="location-trigger"
+name="location"
+class="custom-select-trigger"
+placeholder="Where are you today?"
+autocomplete="off"
+required
+/>
+
+<div class="dropdown-icon absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+<svg class="w-4 h-4 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+</svg>
+</div>
+
+<div id="location-dropdown" class="custom-select-dropdown">
+<div id="location-options"></div>
+</div>
+</div>
+<p id="location-error" class="text-red-500 text-xs mt-2 hidden">Please select a location</p>
+</div>
+
 <button
 type="submit"
 class="btn-custom-outline w-full font-semibold py-3 rounded-xl text-lg"
@@ -165,71 +275,135 @@ Signup!
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+// Location Dropdown Setup
+const locations = [];
+for (let i = 1; i <= 50; i++) locations.push('TS' + String(i).padStart(3, '0'));
+for (let i = 1; i <= 50; i++) locations.push('SV' + String(i).padStart(3, '0'));
+
+const trigger = document.getElementById('location-trigger');
+const dropdown = document.getElementById('location-dropdown');
+const optionsContainer = document.getElementById('location-options');
+const selectWrapper = document.querySelector('.custom-select-wrapper');
+const locationError = document.getElementById('location-error');
+
+// Populate dropdown
+locations.forEach(loc => {
+const option = document.createElement('div');
+option.className = 'custom-select-option';
+option.textContent = loc;
+option.addEventListener('mousedown', e => {
+e.preventDefault();
+trigger.value = loc;
+closeDropdown();
+locationError.classList.add('hidden');
+});
+optionsContainer.appendChild(option);
+});
+
+function openDropdown() {
+dropdown.classList.add('active');
+selectWrapper.classList.add('open');
+}
+
+function closeDropdown() {
+dropdown.classList.remove('active');
+selectWrapper.classList.remove('open');
+}
+
+function filterOptions(query) {
+const q = query.toLowerCase();
+document.querySelectorAll('.custom-select-option').forEach(opt => {
+opt.classList.toggle('hidden', !opt.textContent.toLowerCase().includes(q));
+});
+}
+
+trigger.addEventListener('focus', openDropdown);
+trigger.addEventListener('input', e => {
+openDropdown();
+filterOptions(e.target.value);
+locationError.classList.add('hidden');
+});
+
+document.addEventListener('click', e => {
+if (!e.target.closest('.custom-select-wrapper')) {
+closeDropdown();
+}
+});
+
+// Login Form Validation
 const loginForm = document.querySelector('#login-form');
 const emailInput = document.querySelector('#gmail');
 const emailError = document.querySelector('#email-error');
-// Get the CSRF token from the hidden input
 const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 loginForm.addEventListener('submit', function(event) {
 event.preventDefault();
 const emailValue = emailInput.value.trim();
+const locationValue = trigger.value.trim();
 
-// 1. Client-side format validation
+let isValid = true;
+
+// Validate email format
 if (!emailRegex.test(emailValue)) {
 emailError.textContent = 'Please enter a valid email address';
 emailError.classList.remove('hidden');
-return; // Stop here
-}
+isValid = false;
+} else {
 emailError.classList.add('hidden');
+}
 
-// 2. Server-side validation (check if email exists)
-// Make sure this URL is correct in your urls.py
+// Validate location selection
+if (!locationValue) {
+locationError.textContent = 'Please select a location';
+locationError.classList.remove('hidden');
+isValid = false;
+} else {
+locationError.classList.add('hidden');
+}
+
+if (!isValid) {
+return;
+}
+
+// Server-side validation (check if email exists)
 fetch('/signup/validate_email/', {
 method: 'POST',
 headers: {
 'Content-Type': 'application/json',
-// Include the token in the request header
 'X-CSRFToken': csrfToken
 },
 body: JSON.stringify({
-email: emailValue
+email: emailValue,
+location: locationValue
 })
 })
 .then(response => {
-// Check if the response is not OK (e.g., 404, 500)
 if (!response.ok) {
-// This will trigger the .catch() block
 throw new Error('Network response was not ok');
 }
 return response.json();
 })
 .then(data => {
 if (data.exists) {
-// Email exists!
 emailError.classList.add('hidden');
-console.log('Email found. Proceeding to next step.');
 
-// Example redirect (if your server sends back a URL):
 if (data.next_step_url) {
 window.location.href = data.next_step_url;
 }
 
 } else {
-// Email does not exist
 emailError.textContent = data.message || "Email not found. Please sign up.";
 emailError.classList.remove('hidden');
 }
 })
 .catch(error => {
-console.error('Error validating email:', error);
 emailError.textContent = 'An error occurred. Please try again.';
 emailError.classList.remove('hidden');
 });
 });
 
-// Optional: Hide error when user starts typing again
+// Hide error when user starts typing
 emailInput.addEventListener('input', function() {
 if (!emailError.classList.contains('hidden')) {
 emailError.classList.add('hidden');

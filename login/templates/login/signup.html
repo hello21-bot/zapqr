@@ -206,7 +206,6 @@
             color: rgba(255, 255, 255, 0.7);
         }
 
-        /*  ✅ UPDATED -> Login link is now green */
         .login-text a {
             color: var(--brand-green);
             font-weight: 700;
@@ -224,6 +223,98 @@
             padding: 0.75rem;
             border-radius: 8px;
             text-align: center;
+        }
+
+        /* Custom Dropdown Styles */
+        .custom-select-wrapper {
+            position: relative;
+        }
+
+        .custom-select-trigger {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: border-color 0.3s, box-shadow 0.3s;
+            width: 100%;
+            padding: 0.6rem 2.5rem 0.6rem 1rem;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        .custom-select-trigger::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .custom-select-trigger:focus {
+            outline: none;
+            border-color: rgba(56, 167, 0, 0.5);
+            box-shadow: 0 0 10px rgba(56, 167, 0, 0.3);
+        }
+
+        .custom-select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 0.5rem;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .custom-select-dropdown::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-select-dropdown::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .custom-select-dropdown::-webkit-scrollbar-thumb {
+            background: rgba(56, 167, 0, 0.5);
+            border-radius: 4px;
+        }
+
+        .custom-select-dropdown::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 167, 0, 0.7);
+        }
+
+        .custom-select-dropdown.active {
+            display: block;
+        }
+
+        .custom-select-option {
+            padding: 0.75rem 1rem;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .custom-select-option:hover {
+            background: rgba(56, 167, 0, 0.2);
+        }
+
+        .custom-select-option.hidden {
+            display: none;
+        }
+
+        .dropdown-icon {
+            transition: transform 0.3s;
+        }
+
+        .custom-select-wrapper.open .dropdown-icon {
+            transform: translateY(-50%) rotate(180deg);
         }
     </style>
 </head>
@@ -256,7 +347,7 @@
                 <p class="error">{{ error }}</p>
             {% endif %}
 
-            <form method="POST">
+            <form method="POST" id="signup-form">
                 {% csrf_token %}
                 
                 <div class="input-group">
@@ -286,16 +377,31 @@
                 </div>
 
                 <div class="input-group">
-                    <label for="phone">Phone Number <span style="opacity: 0.6; font-size: 0.8rem;">(Optional)</span></label>
-                    <input type="tel" id="phone" name="phone" class="input-custom"
-                    pattern="[0-9]{10}"
-                    inputmode="numeric"
-                    maxlength="10"
-                    title="Phone number must be exactly 10 digits">
+                    <label for="location-trigger">Location</label>
+                    <div class="relative custom-select-wrapper">
+                        <input
+                            type="text"
+                            id="location-trigger"
+                            name="location"
+                            class="custom-select-trigger"
+                            placeholder="Where are you today?"
+                            autocomplete="off"
+                            required
+                        />
+
+                        <div class="dropdown-icon" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); pointer-events: none;">
+                            <svg style="width: 1rem; height: 1rem; color: rgba(255, 255, 255, 0.7);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+
+                        <div id="location-dropdown" class="custom-select-dropdown">
+                            <div id="location-options"></div>
+                        </div>
+                    </div>
                 </div>
 
-
-                <button type="submit" class="continue-btn btn-custom-outline">Continue</button>
+                <button type="submit" class="continue-btn btn-custom-outline">CONTINUE</button>
             </form>
 
             <p class="login-text">
@@ -304,6 +410,69 @@
             </p>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Location Dropdown Setup
+            const locations = [];
+            for (let i = 1; i <= 50; i++) locations.push('TS' + String(i).padStart(3, '0'));
+            for (let i = 1; i <= 50; i++) locations.push('SV' + String(i).padStart(3, '0'));
+
+            const trigger = document.getElementById('location-trigger');
+            const dropdown = document.getElementById('location-dropdown');
+            const optionsContainer = document.getElementById('location-options');
+            const selectWrapper = document.querySelector('.custom-select-wrapper');
+
+            // Populate dropdown
+            locations.forEach(loc => {
+                const option = document.createElement('div');
+                option.className = 'custom-select-option';
+                option.textContent = loc;
+                option.addEventListener('mousedown', e => {
+                    e.preventDefault();
+                    trigger.value = loc;
+                    closeDropdown();
+                });
+                optionsContainer.appendChild(option);
+            });
+
+            function openDropdown() {
+                dropdown.classList.add('active');
+                selectWrapper.classList.add('open');
+            }
+
+            function closeDropdown() {
+                dropdown.classList.remove('active');
+                selectWrapper.classList.remove('open');
+            }
+
+            function filterOptions(query) {
+                const q = query.toLowerCase();
+                document.querySelectorAll('.custom-select-option').forEach(opt => {
+                    opt.classList.toggle('hidden', !opt.textContent.toLowerCase().includes(q));
+                });
+            }
+
+            trigger.addEventListener('focus', openDropdown);
+            trigger.addEventListener('input', e => {
+                openDropdown();
+                filterOptions(e.target.value);
+            });
+
+            document.addEventListener('click', e => {
+                if (!e.target.closest('.custom-select-wrapper')) {
+                    closeDropdown();
+                }
+            });
+
+            // Form submission handling (if needed)
+            const signupForm = document.getElementById('signup-form');
+            signupForm.addEventListener('submit', function(e) {
+                // Form will submit normally, location value is included
+                // Add any additional validation here if needed
+            });
+        });
+    </script>
 
 </body>
 </html>
